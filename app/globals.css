@@ -1,0 +1,324 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* DungGeunMo 폰트 */
+@font-face {
+  font-family: 'DungGeunMo';
+  src: url('/fonts/DungGeunMo.woff2') format('woff2'),
+       url('/fonts/DungGeunMo.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --cyber-black: #0a0a0f;
+  --cyber-dark: #12121a;
+  --cyber-cyan: #00e5ff;
+  --cyber-green: #00ff87;
+  --cyber-yellow: #ffd700;
+  --cyber-red: #ff3366;
+  --cyber-orange: #ff6600;
+  --cyber-purple: #bf00ff;
+  --cyber-gray: #2a2a3a;
+  --cyber-gray-light: #4a4a5a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  font-family: 'DungGeunMo', monospace;
+  background-color: var(--cyber-black);
+  color: white;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 스크롤바 숨기기 */
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* 기본 컴포넌트 스타일 */
+@layer components {
+  /* 사이버펑크 버튼 */
+  .cyber-btn {
+    @apply relative px-8 py-4 font-mono text-lg uppercase tracking-wider;
+    @apply border-2 bg-transparent transition-all duration-200;
+    @apply hover:scale-105 active:scale-95;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+
+  .cyber-btn-primary {
+    @apply cyber-btn border-cyber-cyan text-cyber-cyan;
+    @apply hover:bg-cyber-cyan hover:text-cyber-black;
+    text-shadow: 0 0 10px var(--cyber-cyan);
+  }
+
+  .cyber-btn-secondary {
+    @apply cyber-btn border-cyber-gray-light text-cyber-gray-light;
+    @apply hover:bg-cyber-gray-light hover:text-white;
+  }
+
+  .cyber-btn-danger {
+    @apply cyber-btn border-cyber-red text-cyber-red;
+    @apply hover:bg-cyber-red hover:text-white;
+  }
+
+  .cyber-btn-success {
+    @apply cyber-btn border-cyber-green text-cyber-green;
+    @apply hover:bg-cyber-green hover:text-cyber-black;
+  }
+
+  /* 사이버펑크 입력 필드 */
+  .cyber-input {
+    @apply w-full px-4 py-3 bg-cyber-dark border-2 border-cyber-gray;
+    @apply text-white font-mono text-xl text-center tracking-widest;
+    @apply focus:border-cyber-cyan focus:outline-none;
+    @apply placeholder:text-cyber-gray-light;
+  }
+
+  /* 사이버펑크 패널 */
+  .cyber-panel {
+    @apply bg-cyber-dark border-2 border-cyber-gray p-6;
+    @apply relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  /* 글로우 효과 */
+  .glow-cyan {
+    text-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan), 0 0 30px var(--cyber-cyan);
+  }
+
+  .glow-green {
+    text-shadow: 0 0 10px var(--cyber-green), 0 0 20px var(--cyber-green), 0 0 30px var(--cyber-green);
+  }
+
+  .glow-yellow {
+    text-shadow: 0 0 10px var(--cyber-yellow), 0 0 20px var(--cyber-yellow), 0 0 30px var(--cyber-yellow);
+  }
+
+  .glow-red {
+    text-shadow: 0 0 10px var(--cyber-red), 0 0 20px var(--cyber-red), 0 0 30px var(--cyber-red);
+  }
+
+  /* 박스 글로우 */
+  .box-glow-cyan {
+    box-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan), inset 0 0 5px rgba(0, 229, 255, 0.1);
+  }
+
+  .box-glow-green {
+    box-shadow: 0 0 10px var(--cyber-green), 0 0 20px var(--cyber-green), inset 0 0 5px rgba(0, 255, 135, 0.1);
+  }
+
+  /* 숫자 키패드 키 */
+  .keypad-key {
+    @apply w-20 h-20 flex items-center justify-center;
+    @apply bg-cyber-dark border-2 border-cyber-gray text-2xl font-mono;
+    @apply hover:border-cyber-cyan hover:text-cyber-cyan;
+    @apply active:bg-cyber-cyan active:text-cyber-black;
+    @apply transition-all duration-100;
+  }
+
+  /* 코드 디스플레이 */
+  .code-display {
+    @apply flex gap-3 justify-center;
+  }
+
+  .code-digit {
+    @apply w-14 h-16 flex items-center justify-center;
+    @apply border-2 border-cyber-gray bg-cyber-dark;
+    @apply text-3xl font-mono text-cyber-cyan;
+  }
+
+  .code-digit.filled {
+    @apply border-cyber-cyan;
+  }
+
+  .code-digit.active {
+    @apply border-cyber-cyan animate-pulse;
+  }
+
+  /* 스캔라인 오버레이 */
+  .scanlines {
+    @apply fixed inset-0 pointer-events-none z-50;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.1) 0px,
+      rgba(0, 0, 0, 0.1) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+  }
+
+  .scanlines::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 229, 255, 0.03) 50%,
+      transparent 100%
+    );
+    animation: scanline 8s linear infinite;
+  }
+
+  /* HUD 코너 */
+  .hud-corner {
+    @apply fixed w-12 h-12 border-cyber-cyan;
+    @apply pointer-events-none z-40;
+  }
+
+  .hud-corner-tl {
+    @apply top-4 left-4 border-t-2 border-l-2;
+  }
+
+  .hud-corner-tr {
+    @apply top-4 right-4 border-t-2 border-r-2;
+  }
+
+  .hud-corner-bl {
+    @apply bottom-4 left-4 border-b-2 border-l-2;
+  }
+
+  .hud-corner-br {
+    @apply bottom-4 right-4 border-b-2 border-r-2;
+  }
+
+  /* 슬라이더 */
+  .cyber-slider {
+    @apply w-full h-2 bg-cyber-gray rounded-none appearance-none cursor-pointer;
+  }
+
+  .cyber-slider::-webkit-slider-thumb {
+    @apply appearance-none w-6 h-6 bg-cyber-cyan;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+
+  /* 터미널 텍스트 효과 */
+  .terminal-text {
+    @apply font-mono text-cyber-green;
+    text-shadow: 0 0 5px var(--cyber-green);
+  }
+
+  .terminal-cursor {
+    @apply inline-block w-3 h-5 bg-cyber-green ml-1;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* 결과 테이블 */
+  .result-table {
+    @apply w-full border-collapse;
+  }
+
+  .result-table th,
+  .result-table td {
+    @apply py-2 px-4 text-left border-b border-cyber-gray;
+  }
+
+  .result-table th {
+    @apply text-cyber-cyan text-sm uppercase tracking-wider;
+  }
+
+  .result-table td {
+    @apply text-white font-mono;
+  }
+
+  /* 플레이어 그리드 (MVP 투표용) */
+  .player-grid {
+    @apply grid grid-cols-4 gap-3;
+  }
+
+  .player-cell {
+    @apply aspect-square flex items-center justify-center;
+    @apply border-2 border-cyber-gray bg-cyber-dark;
+    @apply text-lg font-mono cursor-pointer;
+    @apply hover:border-cyber-cyan hover:text-cyber-cyan;
+    @apply transition-all duration-100;
+  }
+
+  .player-cell.selected {
+    @apply border-cyber-cyan bg-cyber-cyan text-cyber-black;
+  }
+
+  .player-cell.disabled {
+    @apply opacity-30 cursor-not-allowed;
+  }
+}
+
+/* 애니메이션 */
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* NFC 대기 애니메이션 */
+.nfc-pulse {
+  @apply relative;
+}
+
+.nfc-pulse::before,
+.nfc-pulse::after {
+  content: '';
+  @apply absolute inset-0 border-2 border-cyber-cyan rounded-full;
+  animation: nfc-ripple 2s ease-out infinite;
+}
+
+.nfc-pulse::after {
+  animation-delay: 1s;
+}
+
+@keyframes nfc-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* 페이지 전환 애니메이션 */
+.page-enter {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
