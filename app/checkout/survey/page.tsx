@@ -28,19 +28,20 @@ export default function CheckoutSurveyPage() {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [totalReward, setTotalReward] = useState({ exp: 0, credit: 0 });
 
-  // Redirect if no data
+  // Redirect if no data or rank
   useEffect(() => {
-    if (!checkoutState.participation || !checkoutState.user) {
+    if (!checkoutState.participation || !checkoutState.user || !checkoutState.rank) {
       router.push('/checkout');
     }
   }, [checkoutState, router]);
 
-  if (!checkoutState.participation || !checkoutState.user) {
+  if (!checkoutState.participation || !checkoutState.user || !checkoutState.rank) {
     return null;
   }
 
   const user = checkoutState.user;
   const participation = checkoutState.participation;
+  const rank = checkoutState.rank;
 
   const handleNext = () => {
     switch (step) {
@@ -69,8 +70,6 @@ export default function CheckoutSurveyPage() {
     setError(null);
 
     try {
-      // Assume rank 1 for now (should be passed from result page)
-      const rank = 1; // This should come from URL params or state
       const reward = getRewardByRank(rank);
 
       // Check out with survey data

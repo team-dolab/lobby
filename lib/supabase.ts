@@ -359,3 +359,35 @@ export async function verifyAdminPassword(password: string): Promise<boolean> {
   const settings = await getAppSettings();
   return settings?.admin_password === password;
 }
+
+// ==================== Game Results API (election-poker-admin 연동) ====================
+
+import type { GameResult, PlayerResult } from '@/types';
+
+// 게임 이름으로 결과 조회
+export async function getGameResultByName(gameName: string): Promise<GameResult | null> {
+  const { data, error } = await supabase
+    .from('game_results')
+    .select('*')
+    .eq('game_name', gameName)
+    .single();
+
+  if (error && error.code !== 'PGRST116') throw error;
+  return data;
+}
+
+// 게임 결과에서 특정 플레이어의 순위 조회
+export async function getPlayerRankFromGameResult(
+  gameName: string,
+  playerNumber: number
+): Promise<number | null> {
+  const result = await getGameResultByName(gameName);
+
+  if (!result) return null;
+
+  const playerResult = result.results.find(
+    (r: PlayerResult) => r.player_number === playerNumber
+  );
+
+  return playerResult?.rank ?? null;
+}

@@ -5,18 +5,20 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
 import { getRewardByRank } from '@/constants/rewards';
+import { getPlayerRankFromGameResult } from '@/lib/supabase';
 import HudOverlay from '@/components/layout/HudOverlay';
 import Scanlines from '@/components/layout/Scanlines';
 import ResultTable from '@/components/screens/ResultTable';
 import Button from '@/components/ui/Button';
-import Modal from '@/components/ui/Modal';
+
+type ResultStatus = 'loading' | 'found' | 'not_found' | 'error';
 
 export default function CheckoutResultPage() {
   const router = useRouter();
-  const { checkoutState, currentPlayerNumber, resetCheckoutState } = useAppStore();
-  const [rank, setRank] = useState(1);
-  const [showRankModal, setShowRankModal] = useState(true);
-  const [rankConfirmed, setRankConfirmed] = useState(false);
+  const { checkoutState, currentPlayerNumber, currentGameSession, resetCheckoutState, setCheckoutState } = useAppStore();
+  const [rank, setRank] = useState<number | null>(null);
+  const [resultStatus, setResultStatus] = useState<ResultStatus>('loading');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // If no checkout data, redirect
   useEffect(() => {
@@ -25,36 +27,64 @@ export default function CheckoutResultPage() {
     }
   }, [checkoutState, router]);
 
+  // 게임 결과에서 플레이어 순위 자동 조회
+  useEffect(() => {
+    const fetchRank = async () => {
+      if (!currentGameSession || !currentPlayerNumber) {
+        setResultStatus('error');
+        setErrorMessage('게임 세션 정보가 없습니다.');
+        return;
+      }
+
+      try {
+        setResultStatus('loading');
+        const playerRank = await getPlayerRankFromGameResult(
+          currentGameSession.game_name,
+          currentPlayerNumber
+        );
+
+        if (playerRank !== null) {
+          setRank(playerRank);
+          setCheckoutState({ rank: playerRank });
+          setResultStatus('found');
+        } else {
+          setResultStatus('not_found');
+        }
+      } catch (err) {
+        console.error('Failed to fetch rank:', err);
+        setResultStatus('error');
+        setErrorMessage('결과 조회 중 오류가 발생했습니다.');
+      }
+    };
+
+    fetchRank();
+  }, [currentGameSession, currentPlayerNumber]);
+
   if (!checkoutState.participation || !checkoutState.user) {
     return null;
   }
 
   const user = checkoutState.user;
-  const reward = getRewardByRank(rank);
-
-  const handleRankConfirm = () => {
-    setShowRankModal(false);
-    setRankConfirmed(true);
-  };
+  const reward = rank ? getRewardByRank(rank) : { exp: 0, credit: 0 };
 
   const handleEndTest = () => {
-    // 테스트 종료 - 설문 없이 바로 종료
     resetCheckoutState();
     router.push('/');
   };
 
   const handleGetBonusExp = () => {
-    // 추가 경험치 획득 - 설문조사로 이동
     router.push('/checkout/survey');
   };
 
-  const resultRows = [
-    { label: '플레이어', value: user.codename, color: 'cyan' as const },
-    { label: '플레이어 번호', value: `P${currentPlayerNumber}` },
-    { label: '등수', value: `${rank}등`, highlight: true, color: 'yellow' as const },
-    { label: '획득 경험치', value: `+${reward.exp} EXP`, color: 'green' as const },
-    { label: '획득 크레딧', value: `+${reward.credit} CR`, color: 'cyan' as const },
-  ];
+  const resultRows = rank
+    ? [
+        { label: '플레이어', value: user.codename, color: 'cyan' as const },
+        { label: '플레이어 번호', value: `P${currentPlayerNumber}` },
+        { label: '등수', value: `${rank}등`, highlight: true, color: 'yellow' as const },
+        { label: '획득 경험치', value: `+${reward.exp} EXP`, color: 'green' as const },
+        { label: '획득 크레딧', value: `+${reward.credit} CR`, color: 'cyan' as const },
+      ]
+    : [];
 
   return (
     <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
@@ -62,9 +92,21 @@ export default function CheckoutResultPage() {
       <HudOverlay title="RESULT" subtitle="게임 결과" />
 
       <div className="relative z-10 flex flex-col items-center page-enter max-w-md w-full px-4">
-        {rankConfirmed && (
+        {/* Loading State */}
+        {resultStatus === 'loading' && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center"
+          >
+            <div className="w-16 h-16 border-4 border-cyber-cyan border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-cyber-gray-light font-mono">결과 조회 중...</p>
+          </motion.div>
+        )}
+
+        {/* Result Found */}
+        {resultStatus === 'found' && rank && (
           <>
-            {/* Result Table */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -73,7 +115,6 @@ export default function CheckoutResultPage() {
               <ResultTable rows={resultRows} title="게임 결과" />
             </motion.div>
 
-            {/* Action buttons */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -103,54 +144,101 @@ export default function CheckoutResultPage() {
             </motion.div>
           </>
         )}
-      </div>
 
-      {/* Rank Selection Modal */}
-      <Modal
-        isOpen={showRankModal}
-        title="등수 입력"
-        hideCloseButton
-        actions={[
-          { label: '확인', variant: 'primary', onClick: handleRankConfirm },
-        ]}
-      >
-        <div className="text-center">
-          <p className="mb-4 text-cyber-gray-light">
-            {user.codename}님의 이번 게임 등수를 입력해주세요
-          </p>
-
-          {/* Rank selector */}
-          <div className="flex items-center justify-center gap-4 my-6">
-            <button
-              onClick={() => setRank((r) => Math.max(1, r - 1))}
-              className="w-12 h-12 border-2 border-cyber-cyan text-cyber-cyan
-                         hover:bg-cyber-cyan hover:text-cyber-black
-                         transition-colors text-2xl font-mono"
+        {/* Result Not Found */}
+        {resultStatus === 'not_found' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center"
+          >
+            <div
+              className="w-24 h-24 flex items-center justify-center border-4 border-cyber-orange rounded-full mb-6 mx-auto"
+              style={{ boxShadow: '0 0 30px rgba(255, 102, 0, 0.5)' }}
             >
-              -
-            </button>
-            <div className="text-5xl font-mono text-cyber-yellow glow-yellow w-24 text-center">
-              {rank}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-12 w-12 text-cyber-orange"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
             </div>
-            <button
-              onClick={() => setRank((r) => Math.min(12, r + 1))}
-              className="w-12 h-12 border-2 border-cyber-cyan text-cyber-cyan
-                         hover:bg-cyber-cyan hover:text-cyber-black
-                         transition-colors text-2xl font-mono"
-            >
-              +
-            </button>
-          </div>
 
-          {/* Reward preview */}
-          <div className="text-sm text-cyber-gray-light">
-            <p>
-              보상: <span className="text-cyber-green">+{reward.exp} EXP</span>,{' '}
-              <span className="text-cyber-cyan">+{reward.credit} CR</span>
+            <h2 className="text-cyber-orange text-2xl font-mono mb-4">
+              결과 대기 중
+            </h2>
+            <p className="text-cyber-gray-light font-mono text-sm mb-2">
+              {user.codename}님 (P{currentPlayerNumber})
             </p>
-          </div>
-        </div>
-      </Modal>
+            <p className="text-cyber-gray-light font-mono text-sm mb-8">
+              아직 게임 결과가 입력되지 않았습니다.
+            </p>
+            <p className="text-cyber-gray font-mono text-xs mb-8">
+              관리자가 결과를 입력한 후 다시 시도해주세요.
+            </p>
+
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              onClick={handleEndTest}
+            >
+              메인으로 돌아가기
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Error State */}
+        {resultStatus === 'error' && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center"
+          >
+            <div
+              className="w-24 h-24 flex items-center justify-center border-4 border-red-500 rounded-full mb-6 mx-auto"
+              style={{ boxShadow: '0 0 30px rgba(255, 0, 0, 0.5)' }}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-12 w-12 text-red-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </div>
+
+            <h2 className="text-red-500 text-2xl font-mono mb-4">오류 발생</h2>
+            <p className="text-cyber-gray-light font-mono text-sm mb-8">
+              {errorMessage || '알 수 없는 오류가 발생했습니다.'}
+            </p>
+
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              onClick={handleEndTest}
+            >
+              메인으로 돌아가기
+            </Button>
+          </motion.div>
+        )}
+      </div>
     </main>
   );
 }

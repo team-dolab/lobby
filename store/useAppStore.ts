@@ -13,6 +13,7 @@ const initialCheckinState = {
 const initialCheckoutState = {
   participation: null as GameParticipation | null,
   user: null as User | null,
+  rank: null as number | null,
 };
 
 export const useAppStore = create<AppState>()(

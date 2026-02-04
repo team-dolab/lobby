@@ -87,6 +87,7 @@ export interface AppState {
   checkoutState: {
     participation: GameParticipation | null;
     user: User | null;
+    rank: number | null;
   };
   setCheckoutState: (state: Partial<AppState['checkoutState']>) => void;
   resetCheckoutState: () => void;
@@ -112,4 +113,20 @@ export interface SurveyData {
   satisfaction: number; // 1-5
   recommendation: number; // 1-10
   mvpVote: number | null; // player number 1-12
+}
+
+// Game Result types (election-poker-admin 연동용)
+export interface PlayerResult {
+  player_number: number;
+  rank: number;
+}
+
+export interface GameResult {
+  id: string;
+  game_name: string;
+  game_type: string;
+  results: PlayerResult[];
+  total_players: number;
+  created_at: string;
+  updated_at: string;
 }
