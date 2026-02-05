@@ -97,49 +97,73 @@ export default function NewPasswordPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="CHECK-IN" subtitle="비밀번호 설정" />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
-      <div className="relative z-10 flex flex-col items-center page-enter">
-        {/* User info */}
+      {/* 2:1 Layout - Left Display, Right Keypad */}
+      <div className="relative z-10 flex items-center gap-16 page-enter">
+        {/* Left: Display Area */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex-[2]"
         >
-          <p className="text-cyber-gray-light text-sm font-mono mb-2">
-            코드네임
-          </p>
-          <h2 className="text-cyber-cyan text-3xl font-mono mb-4 glow-cyan">
-            {checkinState.codename}
-          </h2>
-          <p className="text-cyber-gray-light text-sm font-mono">
-            {step === 'enter'
-              ? '4자리 비밀번호를 설정해주세요'
-              : '비밀번호를 다시 입력해주세요'}
-          </p>
+          <div className="mb-6 text-center">
+            <p className="text-lab-gray text-sm font-main mb-2">
+              코드네임
+            </p>
+            <h2 className="text-lab-orange text-3xl font-heading uppercase mb-4">
+              {checkinState.codename}
+            </h2>
+            <p className="text-lab-gray text-sm font-main">
+              {step === 'enter'
+                ? '4자리 비밀번호를 설정해주세요'
+                : '비밀번호를 다시 입력해주세요'}
+            </p>
+          </div>
+
+          <motion.div key={step}>
+            <CodeDisplay
+              code={step === 'enter' ? password : confirmPassword}
+              length={4}
+              masked
+              label={step === 'enter' ? 'SET PASSWORD [4-DIGIT]' : 'CONFIRM PASSWORD [4-DIGIT]'}
+            />
+          </motion.div>
+
+          {/* Step indicator */}
+          <div className="flex justify-center gap-2 mt-6">
+            <div
+              className={`w-3 h-3 rounded-full ${
+                step === 'enter' ? 'bg-lab-orange' : 'bg-lab-border'
+              }`}
+            />
+            <div
+              className={`w-3 h-3 rounded-full ${
+                step === 'confirm' ? 'bg-lab-orange' : 'bg-lab-border'
+              }`}
+            />
+          </div>
+
+          {/* Loading indicator */}
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mt-4 text-lab-orange font-tech text-center"
+            >
+              등록 중...
+            </motion.div>
+          )}
         </motion.div>
 
-        {/* Password display */}
+        {/* Right: Keypad */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          key={step}
-          className="mb-8"
-        >
-          <CodeDisplay
-            code={step === 'enter' ? password : confirmPassword}
-            length={4}
-            masked
-          />
-        </motion.div>
-
-        {/* Keypad */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          className="flex-1"
         >
           <Keypad
             onKeyPress={(key) => {
@@ -155,35 +179,6 @@ export default function NewPasswordPage() {
             disabled={isLoading}
           />
         </motion.div>
-
-        {/* Step indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="mt-8 flex gap-2"
-        >
-          <div
-            className={`w-3 h-3 rounded-full ${
-              step === 'enter' ? 'bg-cyber-cyan' : 'bg-cyber-gray'
-            }`}
-          />
-          <div
-            className={`w-3 h-3 rounded-full ${
-              step === 'confirm' ? 'bg-cyber-cyan' : 'bg-cyber-gray'
-            }`}
-          />
-        </motion.div>
-
-        {/* Loading indicator */}
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mt-4 text-cyber-cyan font-mono"
-          >
-            등록 중...
-          </motion.div>
-        )}
       </div>
 
       <BackButton
@@ -192,7 +187,7 @@ export default function NewPasswordPage() {
             setStep('enter');
             setConfirmPassword('');
           } else {
-            router.push('/checkin/new/name');
+            router.push('/checkin/new/phone');
           }
         }}
       />
@@ -216,13 +211,13 @@ export default function NewPasswordPage() {
       >
         <div className="text-center">
           <p className="mb-4">환영합니다, {checkinState.codename}님!</p>
-          <p className="text-sm text-cyber-gray-light mb-4">
+          <p className="text-sm text-lab-gray mb-4">
             다음 방문 시 사용할 코드입니다
           </p>
-          <div className="text-4xl font-mono text-cyber-yellow glow-yellow py-4">
+          <div className="text-5xl font-tech text-lab-orange py-4">
             {newCode}
           </div>
-          <p className="text-xs text-cyber-gray-light mt-4">
+          <p className="text-xs text-lab-gray mt-4">
             이 코드를 기억해주세요!
           </p>
         </div>

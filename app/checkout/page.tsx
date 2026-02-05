@@ -104,16 +104,13 @@ export default function CheckoutPage() {
   }, [currentGameSession, isLoading, setCurrentPlayerNumber, setCheckoutState, router]);
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay
-        title="CHECK-OUT"
-        subtitle={currentGameSession?.game_name || '게임 로딩 중...'}
-      />
+      <HudOverlay title="DO:LAB | LOGOUT_TERMINAL" />
 
       <div className="relative z-10 flex flex-col items-center page-enter">
         <NfcWaiting
-          message="NFC 카드를 태그해주세요"
+          message="TAG YOUR PLAYER CARD"
           subMessage={isLoading ? '처리 중...' : '게임 종료를 위해 카드를 태그하세요'}
         />
       </div>

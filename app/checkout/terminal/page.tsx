@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/store/useAppStore';
-import HudOverlay from '@/components/layout/HudOverlay';
-import Scanlines from '@/components/layout/Scanlines';
 import TerminalAnimation from '@/components/screens/TerminalAnimation';
 
 export default function CheckoutTerminalPage() {
@@ -52,17 +50,10 @@ export default function CheckoutTerminalPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
-      <Scanlines />
-      <HudOverlay title="PROCESSING" subtitle="데이터 처리 중..." />
-
-      <div className="relative z-10 w-full max-w-2xl px-4 page-enter">
-        <TerminalAnimation
-          lines={terminalLines}
-          onComplete={handleComplete}
-          typingSpeed={25}
-        />
-      </div>
-    </main>
+    <TerminalAnimation
+      lines={terminalLines}
+      onComplete={handleComplete}
+      typingSpeed={25}
+    />
   );
 }

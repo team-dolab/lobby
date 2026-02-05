@@ -2,27 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* DungGeunMo 폰트 */
-@font-face {
-  font-family: 'DungGeunMo';
-  src: url('/fonts/DungGeunMo.woff2') format('woff2'),
-       url('/fonts/DungGeunMo.woff') format('woff');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --cyber-black: #0a0a0f;
-  --cyber-dark: #12121a;
-  --cyber-cyan: #00e5ff;
-  --cyber-green: #00ff87;
-  --cyber-yellow: #ffd700;
-  --cyber-red: #ff3366;
-  --cyber-orange: #ff6600;
-  --cyber-purple: #bf00ff;
-  --cyber-gray: #2a2a3a;
-  --cyber-gray-light: #4a4a5a;
+  --lab-orange: #FF4F00;
+  --lab-bg: #F2F4F6;
+  --lab-dark: #1a1a1a;
+  --lab-text: #222222;
+  --lab-gray: #666666;
+  --lab-border: #dddddd;
+  --lab-white: #ffffff;
 }
 
 * {
@@ -36,9 +23,9 @@ body {
   overflow: hidden;
   height: 100%;
   width: 100%;
-  font-family: 'DungGeunMo', monospace;
-  background-color: var(--cyber-black);
-  color: white;
+  font-family: 'Noto Sans KR', sans-serif;
+  background-color: var(--lab-bg);
+  color: var(--lab-text);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -49,84 +36,84 @@ body {
   display: none;
 }
 
+/* 그리드 패턴 배경 */
+.lab-bg-pattern {
+  background-color: var(--lab-bg);
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
 /* 기본 컴포넌트 스타일 */
 @layer components {
-  /* 사이버펑크 버튼 */
-  .cyber-btn {
-    @apply relative px-8 py-4 font-mono text-lg uppercase tracking-wider;
-    @apply border-2 bg-transparent transition-all duration-200;
+  /* Lab 버튼 */
+  .lab-btn {
+    @apply relative px-8 py-4 font-heading text-lg uppercase tracking-wider;
+    @apply transition-all duration-200;
     @apply hover:scale-105 active:scale-95;
+  }
+
+  .lab-btn-primary {
+    @apply lab-btn bg-lab-orange text-white;
+    @apply hover:brightness-110;
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   }
 
-  .cyber-btn-primary {
-    @apply cyber-btn border-cyber-cyan text-cyber-cyan;
-    @apply hover:bg-cyber-cyan hover:text-cyber-black;
-    text-shadow: 0 0 10px var(--cyber-cyan);
+  .lab-btn-secondary {
+    @apply lab-btn border-2 border-lab-gray text-lab-gray bg-transparent;
+    @apply hover:bg-lab-gray hover:text-white;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   }
 
-  .cyber-btn-secondary {
-    @apply cyber-btn border-cyber-gray-light text-cyber-gray-light;
-    @apply hover:bg-cyber-gray-light hover:text-white;
+  /* Tech Box (흰 배경 + 오렌지 코너 장식) */
+  .tech-box {
+    @apply relative bg-white p-6;
+    border: 1px solid var(--lab-border);
   }
 
-  .cyber-btn-danger {
-    @apply cyber-btn border-cyber-red text-cyber-red;
-    @apply hover:bg-cyber-red hover:text-white;
+  .tech-box::before,
+  .tech-box::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: var(--lab-orange);
+    border-style: solid;
   }
 
-  .cyber-btn-success {
-    @apply cyber-btn border-cyber-green text-cyber-green;
-    @apply hover:bg-cyber-green hover:text-cyber-black;
+  .tech-box::before {
+    top: -1px;
+    left: -1px;
+    border-width: 3px 0 0 3px;
   }
 
-  /* 사이버펑크 입력 필드 */
-  .cyber-input {
-    @apply w-full px-4 py-3 bg-cyber-dark border-2 border-cyber-gray;
-    @apply text-white font-mono text-xl text-center tracking-widest;
-    @apply focus:border-cyber-cyan focus:outline-none;
-    @apply placeholder:text-cyber-gray-light;
+  .tech-box::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 3px 3px 0;
   }
 
-  /* 사이버펑크 패널 */
-  .cyber-panel {
-    @apply bg-cyber-dark border-2 border-cyber-gray p-6;
+  /* Lab 입력 필드 */
+  .lab-input {
+    @apply w-full px-4 py-3 bg-white border border-lab-border;
+    @apply text-lab-text font-tech text-xl text-center tracking-widest;
+    @apply focus:border-lab-orange focus:outline-none;
+    @apply placeholder:text-lab-gray;
+  }
+
+  /* Lab 패널 */
+  .lab-panel {
+    @apply bg-white border border-lab-border p-6;
     @apply relative;
-    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-  }
-
-  /* 글로우 효과 */
-  .glow-cyan {
-    text-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan), 0 0 30px var(--cyber-cyan);
-  }
-
-  .glow-green {
-    text-shadow: 0 0 10px var(--cyber-green), 0 0 20px var(--cyber-green), 0 0 30px var(--cyber-green);
-  }
-
-  .glow-yellow {
-    text-shadow: 0 0 10px var(--cyber-yellow), 0 0 20px var(--cyber-yellow), 0 0 30px var(--cyber-yellow);
-  }
-
-  .glow-red {
-    text-shadow: 0 0 10px var(--cyber-red), 0 0 20px var(--cyber-red), 0 0 30px var(--cyber-red);
-  }
-
-  /* 박스 글로우 */
-  .box-glow-cyan {
-    box-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan), inset 0 0 5px rgba(0, 229, 255, 0.1);
-  }
-
-  .box-glow-green {
-    box-shadow: 0 0 10px var(--cyber-green), 0 0 20px var(--cyber-green), inset 0 0 5px rgba(0, 255, 135, 0.1);
   }
 
   /* 숫자 키패드 키 */
   .keypad-key {
     @apply w-20 h-20 flex items-center justify-center;
-    @apply bg-cyber-dark border-2 border-cyber-gray text-2xl font-mono;
-    @apply hover:border-cyber-cyan hover:text-cyber-cyan;
-    @apply active:bg-cyber-cyan active:text-cyber-black;
+    @apply bg-white border border-lab-border text-2xl font-tech text-lab-dark;
+    @apply hover:bg-lab-orange hover:text-white hover:border-lab-orange;
+    @apply active:bg-lab-orange active:text-white;
     @apply transition-all duration-100;
   }
 
@@ -137,45 +124,33 @@ body {
 
   .code-digit {
     @apply w-14 h-16 flex items-center justify-center;
-    @apply border-2 border-cyber-gray bg-cyber-dark;
-    @apply text-3xl font-mono text-cyber-cyan;
+    @apply border border-lab-border bg-white;
+    @apply text-3xl font-tech text-lab-dark;
   }
 
   .code-digit.filled {
-    @apply border-cyber-cyan;
+    @apply border-lab-orange;
   }
 
   .code-digit.active {
-    @apply border-cyber-cyan animate-pulse;
+    @apply border-lab-orange;
   }
 
-  /* 스캔라인 오버레이 */
+  /* 스캔라인 오버레이 (매우 연하게) */
   .scanlines {
     @apply fixed inset-0 pointer-events-none z-50;
     background: repeating-linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.1) 0px,
-      rgba(0, 0, 0, 0.1) 1px,
+      rgba(0, 0, 0, 0.02) 0px,
+      rgba(0, 0, 0, 0.02) 1px,
       transparent 1px,
       transparent 2px
     );
   }
 
-  .scanlines::after {
-    content: '';
-    @apply absolute inset-0;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(0, 229, 255, 0.03) 50%,
-      transparent 100%
-    );
-    animation: scanline 8s linear infinite;
-  }
-
-  /* HUD 코너 */
+  /* HUD 코너 (오렌지색) */
   .hud-corner {
-    @apply fixed w-12 h-12 border-cyber-cyan;
+    @apply fixed w-12 h-12 border-lab-orange;
     @apply pointer-events-none z-40;
   }
 
@@ -196,23 +171,26 @@ body {
   }
 
   /* 슬라이더 */
-  .cyber-slider {
-    @apply w-full h-2 bg-cyber-gray rounded-none appearance-none cursor-pointer;
+  .lab-slider {
+    @apply w-full h-2 bg-lab-border rounded-full appearance-none cursor-pointer;
   }
 
-  .cyber-slider::-webkit-slider-thumb {
-    @apply appearance-none w-6 h-6 bg-cyber-cyan;
-    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  .lab-slider::-webkit-slider-thumb {
+    @apply appearance-none w-6 h-6 bg-lab-orange rounded-full cursor-pointer;
+    margin-top: -8px;
+  }
+
+  .lab-slider::-webkit-slider-runnable-track {
+    @apply h-2 bg-lab-border rounded-full;
   }
 
   /* 터미널 텍스트 효과 */
   .terminal-text {
-    @apply font-mono text-cyber-green;
-    text-shadow: 0 0 5px var(--cyber-green);
+    @apply font-tech text-white;
   }
 
   .terminal-cursor {
-    @apply inline-block w-3 h-5 bg-cyber-green ml-1;
+    @apply inline-block w-3 h-5 bg-lab-orange ml-1;
     animation: blink 1s step-end infinite;
   }
 
@@ -228,55 +206,36 @@ body {
 
   .result-table th,
   .result-table td {
-    @apply py-2 px-4 text-left border-b border-cyber-gray;
+    @apply py-2 px-4 text-left border-b border-lab-border;
   }
 
   .result-table th {
-    @apply text-cyber-cyan text-sm uppercase tracking-wider;
+    @apply text-lab-orange text-sm uppercase tracking-wider font-heading;
   }
 
   .result-table td {
-    @apply text-white font-mono;
+    @apply text-lab-dark font-tech;
   }
 
-  /* 플레이어 그리드 (MVP 투표용) */
+  /* 플레이어 그리드 (MVP 투표용) - 6열 */
   .player-grid {
-    @apply grid grid-cols-4 gap-3;
+    @apply grid grid-cols-6 gap-2;
   }
 
   .player-cell {
     @apply aspect-square flex items-center justify-center;
-    @apply border-2 border-cyber-gray bg-cyber-dark;
-    @apply text-lg font-mono cursor-pointer;
-    @apply hover:border-cyber-cyan hover:text-cyber-cyan;
+    @apply border border-lab-border bg-white;
+    @apply text-lg font-tech cursor-pointer;
+    @apply hover:border-lab-orange hover:text-lab-orange;
     @apply transition-all duration-100;
   }
 
   .player-cell.selected {
-    @apply border-cyber-cyan bg-cyber-cyan text-cyber-black;
+    @apply border-lab-orange bg-lab-orange text-white;
   }
 
   .player-cell.disabled {
     @apply opacity-30 cursor-not-allowed;
-  }
-}
-
-/* 애니메이션 */
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100vh);
-  }
-}
-
-@keyframes flicker {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.8;
   }
 }
 
@@ -288,7 +247,7 @@ body {
 .nfc-pulse::before,
 .nfc-pulse::after {
   content: '';
-  @apply absolute inset-0 border-2 border-cyber-cyan rounded-full;
+  @apply absolute inset-0 border-2 border-lab-orange rounded-full;
   animation: nfc-ripple 2s ease-out infinite;
 }
 
@@ -321,4 +280,57 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Split Pane 레이아웃 */
+.split-pane {
+  @apply flex h-screen;
+}
+
+.split-pane-left {
+  @apply flex-1 flex flex-col items-center justify-center;
+  background-color: var(--lab-bg);
+}
+
+.split-pane-right {
+  @apply flex-1 flex flex-col items-center justify-center;
+  background-color: var(--lab-dark);
+}
+
+/* 육각형 로고 */
+.hexagon-logo {
+  width: 200px;
+  height: 230px;
+  position: relative;
+}
+
+.hexagon-logo::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: var(--lab-orange);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+/* 확장 애니메이션 */
+.expand-line {
+  @apply h-0.5 bg-lab-orange;
+  animation: expandLine 1s ease-out forwards;
+}
+
+.expand-content {
+  animation: expandHeight 2s ease-out forwards;
+  animation-delay: 1s;
+  max-height: 0;
+  overflow: hidden;
+}
+
+/* 터미널 전체 화면 */
+.terminal-fullscreen {
+  @apply fixed inset-0 bg-black flex items-center justify-center;
+}
+
+.terminal-content {
+  @apply font-tech text-white text-lg;
 }

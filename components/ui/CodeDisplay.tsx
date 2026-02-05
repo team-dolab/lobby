@@ -7,6 +7,7 @@ interface CodeDisplayProps {
   length: number;
   masked?: boolean;
   activeIndex?: number;
+  label?: string;
 }
 
 export default function CodeDisplay({
@@ -14,41 +15,54 @@ export default function CodeDisplay({
   length,
   masked = false,
   activeIndex,
+  label,
 }: CodeDisplayProps) {
   const digits = code.split('');
 
-  return (
-    <div className="flex gap-3 justify-center">
-      {Array.from({ length }).map((_, index) => {
-        const digit = digits[index] || '';
-        const isFilled = digit !== '';
-        const isActive = activeIndex === index || (activeIndex === undefined && index === digits.length);
+  // Create display string with dashes
+  const displayChars = Array.from({ length }).map((_, index) => {
+    const digit = digits[index] || '';
+    if (masked && digit) {
+      return '●';
+    }
+    return digit || '-';
+  });
 
-        return (
-          <motion.div
-            key={index}
-            initial={false}
-            animate={
-              isFilled
-                ? {
-                    borderColor: '#00e5ff',
-                    scale: [1, 1.1, 1],
-                  }
-                : {}
-            }
-            transition={{ duration: 0.15 }}
-            className={`
-              w-14 h-16 flex items-center justify-center
-              border-2 bg-cyber-dark
-              text-3xl font-mono text-cyber-cyan
-              ${isFilled ? 'border-cyber-cyan' : 'border-cyber-gray'}
-              ${isActive ? 'border-cyber-cyan animate-pulse' : ''}
-            `}
-          >
-            {masked && isFilled ? '●' : digit}
-          </motion.div>
-        );
-      })}
+  return (
+    <div className="tech-box">
+      {label && (
+        <div className="text-lab-gray text-xs font-tech uppercase tracking-wider mb-4">
+          {label}
+        </div>
+      )}
+      <div className="flex justify-center items-center gap-2">
+        {displayChars.map((char, index) => {
+          const isFilled = digits[index] !== undefined && digits[index] !== '';
+          const isActive = activeIndex === index || (activeIndex === undefined && index === digits.length);
+
+          return (
+            <motion.span
+              key={index}
+              initial={false}
+              animate={
+                isFilled
+                  ? {
+                      scale: [1, 1.1, 1],
+                    }
+                  : {}
+              }
+              transition={{ duration: 0.15 }}
+              className={`
+                text-4xl font-tech
+                ${isFilled ? 'text-lab-orange' : 'text-lab-border'}
+                ${isActive ? 'text-lab-orange' : ''}
+              `}
+            >
+              {char}
+            </motion.span>
+          );
+        })}
+      </div>
     </div>
   );
 }

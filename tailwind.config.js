@@ -7,43 +7,47 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'cyber-black': '#0a0a0f',
-        'cyber-dark': '#12121a',
-        'cyber-cyan': '#00e5ff',
-        'cyber-green': '#00ff87',
-        'cyber-yellow': '#ffd700',
-        'cyber-red': '#ff3366',
-        'cyber-orange': '#ff6600',
-        'cyber-purple': '#bf00ff',
-        'cyber-gray': '#2a2a3a',
-        'cyber-gray-light': '#4a4a5a',
+        'lab-orange': '#FF4F00',
+        'lab-bg': '#F2F4F6',
+        'lab-dark': '#1a1a1a',
+        'lab-text': '#222222',
+        'lab-gray': '#666666',
+        'lab-border': '#dddddd',
+        'lab-white': '#ffffff',
       },
       fontFamily: {
-        mono: ['DungGeunMo', 'monospace'],
+        main: ['Noto Sans KR', 'sans-serif'],
+        tech: ['Share Tech Mono', 'monospace'],
+        heading: ['Montserrat', 'sans-serif'],
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'scanline': 'scanline 8s linear infinite',
-        'flicker': 'flicker 0.15s infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-        'typing': 'typing 0.5s steps(1) infinite',
+        'breathing': 'breathing 3s ease-in-out infinite',
+        'expand-line': 'expandLine 1s ease-out forwards',
+        'expand-height': 'expandHeight 2s ease-out forwards',
+        'fade-in': 'fadeIn 0.5s ease-out forwards',
       },
       keyframes: {
         scanline: {
           '0%': { transform: 'translateY(-100%)' },
           '100%': { transform: 'translateY(100vh)' },
         },
-        flicker: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.8' },
+        breathing: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.05)', opacity: '0.9' },
         },
-        glow: {
-          '0%': { boxShadow: '0 0 5px currentColor, 0 0 10px currentColor' },
-          '100%': { boxShadow: '0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor' },
+        expandLine: {
+          '0%': { width: '0%' },
+          '100%': { width: '100%' },
         },
-        typing: {
-          '0%, 100%': { borderColor: 'transparent' },
-          '50%': { borderColor: '#00e5ff' },
+        expandHeight: {
+          '0%': { maxHeight: '0', opacity: '0' },
+          '100%': { maxHeight: '500px', opacity: '1' },
+        },
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },
     },

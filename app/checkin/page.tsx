@@ -106,12 +106,9 @@ export default function CheckinPage() {
   }
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay
-        title="CHECK-IN"
-        subtitle={currentGameSession?.game_name || '게임 로딩 중...'}
-      />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
       <div className="relative z-10 flex flex-col items-center page-enter">
         {/* User info */}
@@ -120,13 +117,13 @@ export default function CheckinPage() {
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <p className="text-cyber-gray-light text-sm font-mono mb-2">
+          <p className="text-lab-gray text-sm font-main mb-2">
             플레이어
           </p>
-          <h2 className="text-cyber-cyan text-3xl font-mono mb-2 glow-cyan">
+          <h2 className="text-lab-orange text-3xl font-heading uppercase mb-2">
             {currentUser.codename}
           </h2>
-          <p className="text-cyber-gray-light text-sm font-mono">
+          <p className="text-lab-gray text-sm font-tech">
             LV.{currentUser.level} | EXP: {currentUser.total_exp}
           </p>
         </motion.div>
@@ -134,7 +131,7 @@ export default function CheckinPage() {
         {/* NFC Waiting / Success */}
         {!success ? (
           <NfcWaiting
-            message="NFC 카드를 태그해주세요"
+            message="TAG YOUR PLAYER CARD"
             subMessage={isLoading ? '처리 중...' : '게임 참가를 위해 카드를 태그하세요'}
           />
         ) : (
@@ -145,14 +142,14 @@ export default function CheckinPage() {
           >
             {/* Success icon */}
             <div
-              className="w-32 h-32 flex items-center justify-center border-4 border-cyber-green rounded-full mb-6"
+              className="w-32 h-32 flex items-center justify-center border-4 border-green-500 rounded-full mb-6"
               style={{
-                boxShadow: '0 0 30px rgba(0, 255, 135, 0.5)',
+                boxShadow: '0 0 30px rgba(34, 197, 94, 0.5)',
               }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-16 w-16 text-cyber-green"
+                className="h-16 w-16 text-green-500"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -166,13 +163,13 @@ export default function CheckinPage() {
               </svg>
             </div>
 
-            <h2 className="text-cyber-green text-3xl font-mono mb-2 glow-green">
-              체크인 완료!
+            <h2 className="text-green-500 text-3xl font-heading uppercase mb-2">
+              CHECK-IN COMPLETE
             </h2>
-            <p className="text-cyber-yellow text-6xl font-mono glow-yellow mb-4">
+            <p className="text-lab-orange text-6xl font-tech mb-4">
               P{playerNumber}
             </p>
-            <p className="text-cyber-gray-light text-sm font-mono">
+            <p className="text-lab-gray text-sm font-main">
               플레이어 {playerNumber}번으로 등록되었습니다
             </p>
           </motion.div>

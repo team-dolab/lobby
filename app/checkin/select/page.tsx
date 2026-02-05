@@ -6,7 +6,6 @@ import { useAppStore } from '@/store/useAppStore';
 import HudOverlay from '@/components/layout/HudOverlay';
 import Scanlines from '@/components/layout/Scanlines';
 import BackButton from '@/components/layout/BackButton';
-import Button from '@/components/ui/Button';
 
 export default function CheckinSelectPage() {
   const router = useRouter();
@@ -25,62 +24,60 @@ export default function CheckinSelectPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen overflow-hidden">
       <Scanlines />
-      <HudOverlay title="CHECK-IN" subtitle="플레이어 유형 선택" />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
-      <div className="relative z-10 flex flex-col items-center page-enter">
-        {/* Question */}
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-cyber-cyan text-3xl font-mono text-center mb-12 glow-cyan"
+      {/* Split Pane Layout */}
+      <div className="flex h-screen">
+        {/* Left Pane - Existing Player (Light) */}
+        <motion.div
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+          onClick={handleExistingPlayer}
+          className="flex-1 flex flex-col items-center justify-center bg-lab-bg cursor-pointer
+                     hover:bg-gray-100 transition-colors duration-300"
         >
-          DO:LAB에 오신 적이 있나요?
-        </motion.h2>
+          <div className="text-center">
+            {/* ID Card Icon */}
+            <div className="mb-8">
+              <i className="fa-solid fa-id-card text-8xl text-lab-dark"></i>
+            </div>
+            <h2 className="text-lab-dark text-3xl font-heading uppercase tracking-wider mb-4">
+              Existing Player
+            </h2>
+            <p className="text-lab-gray text-sm font-main">
+              기존 플레이어
+            </p>
+          </div>
+        </motion.div>
 
-        {/* Options */}
-        <div className="flex flex-col gap-6 w-full max-w-md">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              onClick={handleExistingPlayer}
-            >
-              <div className="flex flex-col items-center py-2">
-                <span className="text-2xl mb-2">네, 왔었어요</span>
-                <span className="text-xs opacity-70 normal-case tracking-normal">
-                  기존 플레이어
-                </span>
-              </div>
-            </Button>
-          </motion.div>
+        {/* Divider */}
+        <div className="w-px bg-lab-border" />
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
-          >
-            <Button
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onClick={handleNewPlayer}
-            >
-              <div className="flex flex-col items-center py-2">
-                <span className="text-2xl mb-2">아니요, 처음이에요</span>
-                <span className="text-xs opacity-70 normal-case tracking-normal">
-                  신규 플레이어
-                </span>
-              </div>
-            </Button>
-          </motion.div>
-        </div>
+        {/* Right Pane - New Player (Dark) */}
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.4 }}
+          onClick={handleNewPlayer}
+          className="flex-1 flex flex-col items-center justify-center bg-lab-dark cursor-pointer
+                     hover:bg-gray-800 transition-colors duration-300"
+        >
+          <div className="text-center">
+            {/* User Plus Icon */}
+            <div className="mb-8">
+              <i className="fa-solid fa-user-plus text-8xl text-white"></i>
+            </div>
+            <h2 className="text-white text-3xl font-heading uppercase tracking-wider mb-4">
+              New Player
+            </h2>
+            <p className="text-gray-400 text-sm font-main">
+              신규 플레이어
+            </p>
+          </div>
+        </motion.div>
       </div>
 
       <BackButton onClick={() => router.push('/')} label="메인으로" />

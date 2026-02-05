@@ -146,9 +146,9 @@ export default function AdminPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="ADMIN" subtitle="관리자 설정" showStatus={false} />
+      <HudOverlay title="DO:LAB | ADMIN" showStatus={false} />
 
       <div className="relative z-10 flex flex-col items-center page-enter max-w-md w-full px-4">
         {/* Password Step */}
@@ -159,10 +159,10 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-center mb-8"
             >
-              <h2 className="text-cyber-cyan text-2xl font-mono mb-2 glow-cyan">
-                관리자 인증
+              <h2 className="text-lab-dark text-2xl font-heading uppercase tracking-wider mb-2">
+                Admin Auth
               </h2>
-              <p className="text-cyber-gray-light text-sm font-mono">
+              <p className="text-lab-gray text-sm font-main">
                 관리자 비밀번호를 입력해주세요
               </p>
             </motion.div>
@@ -173,7 +173,7 @@ export default function AdminPage() {
               transition={{ delay: 0.2 }}
               className="mb-8"
             >
-              <CodeDisplay code={password} length={4} masked />
+              <CodeDisplay code={password} length={4} masked label="ADMIN PASSWORD" />
             </motion.div>
 
             <motion.div
@@ -204,12 +204,12 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-center mb-8"
             >
-              <h2 className="text-cyber-cyan text-2xl font-mono mb-2 glow-cyan">
-                관리자 메뉴
+              <h2 className="text-lab-dark text-2xl font-heading uppercase tracking-wider mb-2">
+                Admin Menu
               </h2>
               {currentGameSession && (
-                <p className="text-cyber-gray-light text-sm font-mono">
-                  현재 게임: <span className="text-cyber-yellow">{currentGameSession.game_name}</span>
+                <p className="text-lab-gray text-sm font-main">
+                  현재 게임: <span className="text-lab-orange">{currentGameSession.game_name}</span>
                 </p>
               )}
             </motion.div>
@@ -219,13 +219,13 @@ export default function AdminPage() {
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="p-4 border-2 border-cyber-gray bg-cyber-dark"
+                className="tech-box"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-cyber-gray-light font-mono text-sm">현재 모드</span>
+                  <span className="text-lab-gray font-main text-sm">현재 모드</span>
                   <span
-                    className={`font-mono text-lg ${
-                      mode === 'checkin' ? 'text-cyber-green' : 'text-cyber-orange'
+                    className={`font-heading text-lg uppercase ${
+                      mode === 'checkin' ? 'text-green-500' : 'text-lab-orange'
                     }`}
                   >
                     {mode === 'checkin' ? 'CHECK-IN' : 'CHECK-OUT'}
@@ -296,10 +296,10 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-center mb-8"
             >
-              <h2 className="text-cyber-cyan text-2xl font-mono mb-2 glow-cyan">
-                새 게임 시작
+              <h2 className="text-lab-dark text-2xl font-heading uppercase tracking-wider mb-2">
+                New Game
               </h2>
-              <p className="text-cyber-gray-light text-sm font-mono">
+              <p className="text-lab-gray text-sm font-main">
                 게임 이름을 입력해주세요
               </p>
             </motion.div>
@@ -310,17 +310,22 @@ export default function AdminPage() {
               transition={{ delay: 0.2 }}
               className="w-full mb-8"
             >
-              <input
-                type="text"
-                value={gameName}
-                onChange={(e) => setGameName(e.target.value)}
-                placeholder="게임 이름"
-                className="w-full px-6 py-4 bg-cyber-dark border-2 border-cyber-gray
-                           text-cyber-cyan text-xl font-mono text-center
-                           focus:border-cyber-cyan focus:outline-none
-                           placeholder:text-cyber-gray-light"
-                autoFocus
-              />
+              <div className="tech-box">
+                <div className="text-lab-gray text-xs font-tech uppercase tracking-wider mb-4">
+                  GAME NAME
+                </div>
+                <input
+                  type="text"
+                  value={gameName}
+                  onChange={(e) => setGameName(e.target.value)}
+                  placeholder="게임 이름"
+                  className="w-full px-4 py-3 bg-transparent border-none
+                             text-lab-orange text-2xl font-tech text-center
+                             focus:outline-none
+                             placeholder:text-lab-border"
+                  autoFocus
+                />
+              </div>
             </motion.div>
 
             <motion.div

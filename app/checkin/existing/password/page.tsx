@@ -83,43 +83,52 @@ export default function ExistingPasswordPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="CHECK-IN" subtitle="비밀번호 확인" />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
-      <div className="relative z-10 flex flex-col items-center page-enter">
-        {/* User info */}
+      {/* 2:1 Layout - Left Display, Right Keypad */}
+      <div className="relative z-10 flex items-center gap-16 page-enter">
+        {/* Left: Display Area */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex-[2]"
         >
-          <p className="text-cyber-gray-light text-sm font-mono mb-2">
-            환영합니다
-          </p>
-          <h2 className="text-cyber-cyan text-3xl font-mono mb-4 glow-cyan">
-            {currentUser.codename}
-          </h2>
-          <p className="text-cyber-gray-light text-sm font-mono">
-            4자리 비밀번호를 입력해주세요
-          </p>
+          <div className="mb-6 text-center">
+            <p className="text-lab-gray text-sm font-main mb-2">
+              환영합니다
+            </p>
+            <h2 className="text-lab-orange text-3xl font-heading uppercase mb-4">
+              {currentUser.codename}
+            </h2>
+          </div>
+
+          <CodeDisplay
+            code={password}
+            length={4}
+            masked
+            label="PASSWORD [4-DIGIT]"
+          />
+
+          {/* Loading indicator */}
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mt-6 text-lab-orange font-tech text-center"
+            >
+              확인 중...
+            </motion.div>
+          )}
         </motion.div>
 
-        {/* Password display */}
+        {/* Right: Keypad */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <CodeDisplay code={password} length={4} masked />
-        </motion.div>
-
-        {/* Keypad */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          className="flex-1"
         >
           <Keypad
             onKeyPress={(key) => {
@@ -133,17 +142,6 @@ export default function ExistingPasswordPage() {
             disabled={isLoading}
           />
         </motion.div>
-
-        {/* Loading indicator */}
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mt-8 text-cyber-cyan font-mono"
-          >
-            확인 중...
-          </motion.div>
-        )}
       </div>
 
       <BackButton onClick={() => router.push('/checkin/existing/nickname')} />

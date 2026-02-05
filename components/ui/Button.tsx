@@ -24,13 +24,13 @@ export default function Button({
   onClick,
   type = 'button',
 }: ButtonProps) {
-  const baseClasses = 'relative font-mono uppercase tracking-wider transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseClasses = 'relative font-heading uppercase tracking-wider transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variantClasses = {
-    primary: 'border-2 border-cyber-cyan text-cyber-cyan hover:bg-cyber-cyan hover:text-cyber-black disabled:hover:bg-transparent disabled:hover:text-cyber-cyan',
-    secondary: 'border-2 border-cyber-gray-light text-cyber-gray-light hover:bg-cyber-gray-light hover:text-white disabled:hover:bg-transparent disabled:hover:text-cyber-gray-light',
-    danger: 'border-2 border-cyber-red text-cyber-red hover:bg-cyber-red hover:text-white disabled:hover:bg-transparent disabled:hover:text-cyber-red',
-    success: 'border-2 border-cyber-green text-cyber-green hover:bg-cyber-green hover:text-cyber-black disabled:hover:bg-transparent disabled:hover:text-cyber-green',
+    primary: 'bg-lab-orange text-white hover:brightness-110 disabled:hover:brightness-100',
+    secondary: 'border-2 border-lab-gray text-lab-gray bg-transparent hover:bg-lab-gray hover:text-white disabled:hover:bg-transparent disabled:hover:text-lab-gray',
+    danger: 'bg-red-500 text-white hover:bg-red-600 disabled:hover:bg-red-500',
+    success: 'bg-green-500 text-white hover:bg-green-600 disabled:hover:bg-green-500',
   };
 
   const sizeClasses = {

@@ -34,7 +34,7 @@ export default function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 z-50"
+            className="fixed inset-0 bg-black/50 z-50"
             onClick={onClose}
           />
 
@@ -48,17 +48,16 @@ export default function Modal({
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="bg-cyber-dark border-2 border-cyber-cyan p-6 max-w-md w-full relative"
+              className="bg-white border-2 border-lab-orange p-6 max-w-md w-full relative"
               style={{
-                clipPath: 'polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px))',
-                boxShadow: '0 0 20px rgba(0, 229, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.1)',
+                boxShadow: '0 0 30px rgba(255, 79, 0, 0.2)',
               }}
             >
               {/* Close button */}
               {!hideCloseButton && onClose && (
                 <button
                   onClick={onClose}
-                  className="absolute top-4 right-4 text-cyber-gray-light hover:text-cyber-cyan transition-colors"
+                  className="absolute top-4 right-4 text-lab-gray hover:text-lab-orange transition-colors"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -79,13 +78,13 @@ export default function Modal({
 
               {/* Title */}
               {title && (
-                <h2 className="text-cyber-cyan text-xl font-mono uppercase tracking-wider mb-4 glow-cyan">
+                <h2 className="text-lab-orange text-xl font-heading uppercase tracking-wider mb-4">
                   {title}
                 </h2>
               )}
 
               {/* Content */}
-              <div className="text-white font-mono mb-6">{children}</div>
+              <div className="text-lab-dark font-main mb-6">{children}</div>
 
               {/* Actions */}
               {actions && actions.length > 0 && (

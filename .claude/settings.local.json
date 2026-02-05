@@ -8,7 +8,10 @@
       "Bash(ssh:*)",
       "Bash(ssh-add:*)",
       "Bash(git remote set-url:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "mcp__jetbrains__find_files_by_glob",
+      "mcp__jetbrains__get_file_text_by_path",
+      "Bash(grep:*)"
     ]
   }
 }

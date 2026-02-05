@@ -72,35 +72,23 @@ export default function TerminalAnimation({
   const getLineColor = (type?: string) => {
     switch (type) {
       case 'success':
-        return 'text-cyber-green';
+        return 'text-green-400';
       case 'error':
-        return 'text-cyber-red';
+        return 'text-red-400';
       case 'highlight':
-        return 'text-cyber-yellow';
+        return 'text-lab-orange';
       default:
-        return 'text-cyber-green';
+        return 'text-white';
     }
   };
 
   return (
     <div
-      className="bg-cyber-black border-2 border-cyber-green p-4 font-mono text-sm
-                 h-[400px] overflow-y-auto"
+      className="fixed inset-0 bg-black flex flex-col items-center justify-center p-8"
       ref={containerRef}
-      style={{
-        boxShadow: '0 0 20px rgba(0, 255, 135, 0.2), inset 0 0 20px rgba(0, 255, 135, 0.05)',
-      }}
     >
-      {/* Terminal header */}
-      <div className="flex items-center gap-2 mb-4 pb-2 border-b border-cyber-gray">
-        <div className="w-3 h-3 rounded-full bg-cyber-red" />
-        <div className="w-3 h-3 rounded-full bg-cyber-yellow" />
-        <div className="w-3 h-3 rounded-full bg-cyber-green" />
-        <span className="ml-2 text-cyber-gray-light text-xs">DO:LAB TERMINAL</span>
-      </div>
-
       {/* Terminal content */}
-      <div className="space-y-1">
+      <div className="max-w-2xl w-full space-y-2 font-tech text-lg">
         {displayedLines.map((line, index) => (
           <motion.div
             key={index}
@@ -108,7 +96,7 @@ export default function TerminalAnimation({
             animate={{ opacity: 1 }}
             className={getLineColor(lines[index]?.type)}
           >
-            <span className="text-cyber-cyan mr-2">&gt;</span>
+            <span className="text-lab-orange mr-2">&gt;</span>
             {line}
           </motion.div>
         ))}
@@ -116,10 +104,10 @@ export default function TerminalAnimation({
         {/* Cursor */}
         {currentLineIndex < lines.length && (
           <div className={getLineColor(lines[currentLineIndex]?.type)}>
-            <span className="text-cyber-cyan mr-2">&gt;</span>
+            <span className="text-lab-orange mr-2">&gt;</span>
             {displayedLines[currentLineIndex] || ''}
             <motion.span
-              className="inline-block w-2 h-4 bg-cyber-green ml-0.5"
+              className="inline-block w-3 h-5 bg-lab-orange ml-0.5"
               animate={{ opacity: [1, 0] }}
               transition={{ duration: 0.5, repeat: Infinity }}
             />

@@ -78,18 +78,18 @@ export default function CheckoutResultPage() {
 
   const resultRows = rank
     ? [
-        { label: '플레이어', value: user.codename, color: 'cyan' as const },
+        { label: '플레이어', value: user.codename, color: 'orange' as const },
         { label: '플레이어 번호', value: `P${currentPlayerNumber}` },
-        { label: '등수', value: `${rank}등`, highlight: true, color: 'yellow' as const },
+        { label: '등수', value: `${rank}등`, highlight: true, color: 'orange' as const },
         { label: '획득 경험치', value: `+${reward.exp} EXP`, color: 'green' as const },
-        { label: '획득 크레딧', value: `+${reward.credit} CR`, color: 'cyan' as const },
+        { label: '획득 크레딧', value: `+${reward.credit} CR`, color: 'orange' as const },
       ]
     : [];
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="RESULT" subtitle="게임 결과" />
+      <HudOverlay title="DO:LAB | LOGOUT_TERMINAL" />
 
       <div className="relative z-10 flex flex-col items-center page-enter max-w-md w-full px-4">
         {/* Loading State */}
@@ -99,8 +99,8 @@ export default function CheckoutResultPage() {
             animate={{ opacity: 1 }}
             className="text-center"
           >
-            <div className="w-16 h-16 border-4 border-cyber-cyan border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-cyber-gray-light font-mono">결과 조회 중...</p>
+            <div className="w-16 h-16 border-4 border-lab-orange border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-lab-gray font-main">결과 조회 중...</p>
           </motion.div>
         )}
 
@@ -112,13 +112,13 @@ export default function CheckoutResultPage() {
               animate={{ opacity: 1, y: 0 }}
               className="w-full mb-8"
             >
-              <ResultTable rows={resultRows} title="게임 결과" />
+              <ResultTable rows={resultRows} title="GAME RESULT" />
             </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 3.5 }}
               className="w-full space-y-4"
             >
               <Button
@@ -129,7 +129,7 @@ export default function CheckoutResultPage() {
               >
                 <div className="flex flex-col items-center">
                   <span>추가 경험치 획득</span>
-                  <span className="text-xs opacity-70 mt-1">+20 EXP (설문조사)</span>
+                  <span className="text-xs opacity-70 mt-1">소요 시간: 약 10초</span>
                 </div>
               </Button>
 
@@ -153,12 +153,12 @@ export default function CheckoutResultPage() {
             className="text-center"
           >
             <div
-              className="w-24 h-24 flex items-center justify-center border-4 border-cyber-orange rounded-full mb-6 mx-auto"
-              style={{ boxShadow: '0 0 30px rgba(255, 102, 0, 0.5)' }}
+              className="w-24 h-24 flex items-center justify-center border-4 border-lab-orange rounded-full mb-6 mx-auto"
+              style={{ boxShadow: '0 0 30px rgba(255, 79, 0, 0.3)' }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-12 w-12 text-cyber-orange"
+                className="h-12 w-12 text-lab-orange"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -172,16 +172,16 @@ export default function CheckoutResultPage() {
               </svg>
             </div>
 
-            <h2 className="text-cyber-orange text-2xl font-mono mb-4">
-              결과 대기 중
+            <h2 className="text-lab-orange text-2xl font-heading uppercase mb-4">
+              WAITING FOR RESULT
             </h2>
-            <p className="text-cyber-gray-light font-mono text-sm mb-2">
+            <p className="text-lab-gray font-main text-sm mb-2">
               {user.codename}님 (P{currentPlayerNumber})
             </p>
-            <p className="text-cyber-gray-light font-mono text-sm mb-8">
+            <p className="text-lab-gray font-main text-sm mb-8">
               아직 게임 결과가 입력되지 않았습니다.
             </p>
-            <p className="text-cyber-gray font-mono text-xs mb-8">
+            <p className="text-lab-gray font-main text-xs mb-8">
               관리자가 결과를 입력한 후 다시 시도해주세요.
             </p>
 
@@ -205,7 +205,7 @@ export default function CheckoutResultPage() {
           >
             <div
               className="w-24 h-24 flex items-center justify-center border-4 border-red-500 rounded-full mb-6 mx-auto"
-              style={{ boxShadow: '0 0 30px rgba(255, 0, 0, 0.5)' }}
+              style={{ boxShadow: '0 0 30px rgba(239, 68, 68, 0.5)' }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -223,8 +223,8 @@ export default function CheckoutResultPage() {
               </svg>
             </div>
 
-            <h2 className="text-red-500 text-2xl font-mono mb-4">오류 발생</h2>
-            <p className="text-cyber-gray-light font-mono text-sm mb-8">
+            <h2 className="text-red-500 text-2xl font-heading uppercase mb-4">ERROR</h2>
+            <p className="text-lab-gray font-main text-sm mb-8">
               {errorMessage || '알 수 없는 오류가 발생했습니다.'}
             </p>
 

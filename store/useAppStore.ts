@@ -7,6 +7,7 @@ const initialCheckinState = {
   codename: '',
   pinCode: '',
   codeNumber: '',
+  phone: '',
   matchedUsers: [] as User[],
 };
 

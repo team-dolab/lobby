@@ -10,7 +10,7 @@ interface NfcWaitingProps {
 }
 
 export default function NfcWaiting({
-  message = 'NFC 카드를 태그해주세요',
+  message = 'TAG YOUR PLAYER CARD',
   subMessage,
   onManualEntry,
 }: NfcWaitingProps) {
@@ -28,9 +28,9 @@ export default function NfcWaiting({
     <div className="flex flex-col items-center justify-center min-h-[400px]">
       {/* NFC Icon with pulse effect */}
       <div className="relative mb-8">
-        {/* Pulse rings */}
+        {/* Pulse rings - Orange */}
         <motion.div
-          className="absolute inset-0 border-2 border-cyber-cyan rounded-full"
+          className="absolute inset-0 border-2 border-lab-orange rounded-full"
           animate={{
             scale: [1, 2],
             opacity: [0.8, 0],
@@ -43,7 +43,7 @@ export default function NfcWaiting({
           style={{ width: 120, height: 120 }}
         />
         <motion.div
-          className="absolute inset-0 border-2 border-cyber-cyan rounded-full"
+          className="absolute inset-0 border-2 border-lab-orange rounded-full"
           animate={{
             scale: [1, 2],
             opacity: [0.8, 0],
@@ -57,15 +57,15 @@ export default function NfcWaiting({
           style={{ width: 120, height: 120 }}
         />
 
-        {/* NFC Icon */}
+        {/* NFC Icon - WiFi rotated 90 degrees */}
         <motion.div
           className="w-[120px] h-[120px] flex items-center justify-center
-                     border-2 border-cyber-cyan rounded-full bg-cyber-dark"
+                     border-2 border-lab-orange rounded-full bg-white"
           animate={{
             boxShadow: [
-              '0 0 20px rgba(0, 229, 255, 0.3)',
-              '0 0 40px rgba(0, 229, 255, 0.5)',
-              '0 0 20px rgba(0, 229, 255, 0.3)',
+              '0 0 20px rgba(255, 79, 0, 0.2)',
+              '0 0 40px rgba(255, 79, 0, 0.4)',
+              '0 0 20px rgba(255, 79, 0, 0.2)',
             ],
           }}
           transition={{
@@ -76,10 +76,11 @@ export default function NfcWaiting({
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-16 w-16 text-cyber-cyan"
+            className="h-16 w-16 text-lab-orange"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
+            style={{ transform: 'rotate(90deg)' }}
           >
             <path
               strokeLinecap="round"
@@ -93,7 +94,7 @@ export default function NfcWaiting({
 
       {/* Message */}
       <motion.h2
-        className="text-cyber-cyan text-2xl font-mono text-center glow-cyan"
+        className="text-lab-dark text-2xl font-heading text-center uppercase tracking-wider"
         animate={{ opacity: [1, 0.7, 1] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
@@ -103,7 +104,7 @@ export default function NfcWaiting({
 
       {/* Sub message */}
       {subMessage && (
-        <p className="text-cyber-gray-light text-sm font-mono mt-4 text-center">
+        <p className="text-lab-gray text-sm font-main mt-4 text-center">
           {subMessage}
         </p>
       )}
@@ -112,8 +113,8 @@ export default function NfcWaiting({
       {onManualEntry && (
         <button
           onClick={onManualEntry}
-          className="mt-8 text-cyber-gray-light text-sm font-mono underline
-                     hover:text-cyber-cyan transition-colors"
+          className="mt-8 text-lab-gray text-sm font-main underline
+                     hover:text-lab-orange transition-colors"
         >
           직접 입력하기
         </button>

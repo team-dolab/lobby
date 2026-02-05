@@ -45,17 +45,17 @@ export default function Keypad({
       disabled={disabled}
       className={`
         w-20 h-20 flex flex-col items-center justify-center
-        bg-cyber-dark border-2 border-cyber-gray
-        text-white font-mono text-2xl
-        hover:border-cyber-cyan hover:text-cyber-cyan
-        active:bg-cyber-cyan active:text-cyber-black
+        bg-white border border-lab-border
+        text-lab-dark font-tech text-2xl
+        hover:bg-lab-orange hover:text-white hover:border-lab-orange
+        active:bg-lab-orange active:text-white
         transition-all duration-100
         disabled:opacity-50 disabled:cursor-not-allowed
       `}
     >
       <span>{keyValue}</span>
       {showLetters && subText && (
-        <span className="text-[10px] text-cyber-gray-light mt-1">{subText}</span>
+        <span className="text-[10px] text-lab-gray mt-1">{subText}</span>
       )}
     </motion.button>
   );
@@ -78,10 +78,10 @@ export default function Keypad({
           disabled={disabled || !onClear}
           className={`
             w-20 h-20 flex items-center justify-center
-            bg-cyber-dark border-2 border-cyber-gray
-            text-cyber-gray-light font-mono text-sm
-            hover:border-cyber-red hover:text-cyber-red
-            active:bg-cyber-red active:text-white
+            bg-white border border-lab-border
+            text-lab-gray font-tech text-sm
+            hover:border-red-500 hover:text-red-500
+            active:bg-red-500 active:text-white
             transition-all duration-100
             disabled:opacity-30 disabled:cursor-not-allowed
           `}
@@ -99,10 +99,10 @@ export default function Keypad({
           disabled={disabled}
           className={`
             w-20 h-20 flex items-center justify-center
-            bg-cyber-dark border-2 border-cyber-gray
-            text-cyber-yellow font-mono
-            hover:border-cyber-yellow
-            active:bg-cyber-yellow active:text-cyber-black
+            bg-white border border-lab-border
+            text-lab-orange font-tech
+            hover:border-lab-orange
+            active:bg-lab-orange active:text-white
             transition-all duration-100
             disabled:opacity-50 disabled:cursor-not-allowed
           `}

@@ -78,6 +78,7 @@ export interface AppState {
     codename: string;
     pinCode: string;
     codeNumber: string;
+    phone: string;
     matchedUsers: User[];
   };
   setCheckinState: (state: Partial<AppState['checkinState']>) => void;

@@ -65,46 +65,56 @@ export default function ExistingCodePage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="CHECK-IN" subtitle="코드 입력" />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
-      <div className="relative z-10 flex flex-col items-center page-enter">
-        {/* Instructions */}
+      {/* 2:1 Layout - Left Display, Right Keypad */}
+      <div className="relative z-10 flex items-center gap-16 page-enter">
+        {/* Left: Display Area (2 parts) */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex-[2]"
         >
-          <h2 className="text-cyber-cyan text-2xl font-mono mb-2 glow-cyan">
-            4자리 코드를 입력해주세요
-          </h2>
-          <p className="text-cyber-gray-light text-sm font-mono">
-            처음 등록할 때 받은 코드입니다
-          </p>
+          <div className="mb-6">
+            <h2 className="text-lab-dark text-2xl font-heading uppercase tracking-wider mb-2">
+              Enter Your Code
+            </h2>
+            <p className="text-lab-gray text-sm font-main">
+              처음 등록할 때 받은 코드입니다
+            </p>
+          </div>
+
+          <CodeDisplay
+            code={code}
+            length={4}
+            label="CODE NUMBER [4-DIGIT]"
+          />
+
+          {/* Loading indicator */}
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mt-6 text-lab-orange font-tech text-center"
+            >
+              검색 중...
+            </motion.div>
+          )}
         </motion.div>
 
-        {/* Code display */}
+        {/* Right: Keypad (1 part) */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-8"
-        >
-          <CodeDisplay code={code} length={4} />
-        </motion.div>
-
-        {/* Keypad */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          className="flex-1"
         >
           <Keypad
             onKeyPress={(key) => {
               handleKeyPress(key);
               if (code.length === 3) {
-                // Will become 4 after this press
                 setTimeout(handleCodeComplete, 100);
               }
             }}
@@ -113,17 +123,6 @@ export default function ExistingCodePage() {
             disabled={isLoading}
           />
         </motion.div>
-
-        {/* Loading indicator */}
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mt-8 text-cyber-cyan font-mono"
-          >
-            검색 중...
-          </motion.div>
-        )}
       </div>
 
       <BackButton onClick={() => router.push('/checkin/select')} />

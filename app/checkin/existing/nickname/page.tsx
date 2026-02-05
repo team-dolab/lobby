@@ -32,27 +32,27 @@ export default function ExistingNicknamePage() {
   }
 
   return (
-    <main className="relative min-h-screen bg-cyber-black flex flex-col items-center justify-center overflow-hidden">
+    <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
       <Scanlines />
-      <HudOverlay title="CHECK-IN" subtitle="닉네임 선택" />
+      <HudOverlay title="DO:LAB | REG_TERMINAL" />
 
-      <div className="relative z-10 flex flex-col items-center page-enter max-w-md w-full px-4">
+      <div className="relative z-10 flex flex-col items-center page-enter max-w-lg w-full px-4">
         {/* Instructions */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <h2 className="text-cyber-cyan text-2xl font-mono mb-2 glow-cyan">
-            본인의 닉네임을 선택해주세요
+          <h2 className="text-lab-dark text-2xl font-heading uppercase tracking-wider mb-2">
+            Select Your Profile
           </h2>
-          <p className="text-cyber-gray-light text-sm font-mono">
-            코드: <span className="text-cyber-cyan">{codeNumber}</span>
+          <p className="text-lab-gray text-sm font-main">
+            UID: {codeNumber}-X
           </p>
         </motion.div>
 
         {/* User list */}
-        <div className="w-full space-y-4">
+        <div className="w-full space-y-3">
           {matchedUsers.map((user, index) => (
             <motion.div
               key={user.id}
@@ -62,30 +62,26 @@ export default function ExistingNicknamePage() {
             >
               <button
                 onClick={() => handleSelectUser(user)}
-                className="w-full p-4 border-2 border-cyber-gray bg-cyber-dark
-                           hover:border-cyber-cyan hover:bg-cyber-cyan/10
+                className="w-full tech-box hover:border-lab-orange
                            transition-all duration-200 text-left"
-                style={{
-                  clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
-                }}
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-cyber-cyan text-xl font-mono">
+                    <span className="text-lab-orange text-xl font-heading uppercase">
                       {user.codename}
                     </span>
                     <div className="flex items-center gap-4 mt-1">
-                      <span className="text-cyber-gray-light text-xs font-mono">
+                      <span className="text-lab-gray text-xs font-tech">
                         LV.{user.level}
                       </span>
-                      <span className="text-cyber-gray-light text-xs font-mono">
+                      <span className="text-lab-gray text-xs font-tech">
                         EXP: {user.total_exp}
                       </span>
                     </div>
                   </div>
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6 text-cyber-gray-light"
+                    className="h-6 w-6 text-lab-gray"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -109,8 +105,8 @@ export default function ExistingNicknamePage() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
           onClick={() => router.push('/checkin/existing/code')}
-          className="mt-8 text-cyber-gray-light font-mono text-sm underline
-                     hover:text-cyber-cyan transition-colors"
+          className="mt-8 text-lab-gray font-main text-sm underline
+                     hover:text-lab-orange transition-colors"
         >
           여기에 없어요
         </motion.button>
