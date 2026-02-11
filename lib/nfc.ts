@@ -1,6 +1,6 @@
 // Web NFC API 타입 정의
 interface NDEFReader {
-  scan(): Promise<void>;
+  scan(options?: { signal?: AbortSignal }): Promise<void>;
   onreading: ((event: NDEFReadingEvent) => void) | null;
   onerror: ((event: Event) => void) | null;
 }
@@ -37,6 +37,7 @@ export function isNfcSupported(): boolean {
 // NFC 리더 클래스
 class NfcManager {
   private reader: NDEFReader | null = null;
+  private abortController: AbortController | null = null;
   private isScanning = false;
   private onTagReadCallback: ((uid: string) => void) | null = null;
   private onErrorCallback: ((error: Error) => void) | null = null;
@@ -70,7 +71,10 @@ class NfcManager {
       }
     }
 
+    // 이미 스캔 중이면 콜백만 업데이트
     if (this.isScanning) {
+      this.onTagReadCallback = onTagRead;
+      this.onErrorCallback = onError || null;
       return;
     }
 
@@ -78,7 +82,9 @@ class NfcManager {
     this.onErrorCallback = onError || null;
 
     try {
-      await this.reader!.scan();
+      // AbortController로 스캔 제어
+      this.abortController = new AbortController();
+      await this.reader!.scan({ signal: this.abortController.signal });
       this.isScanning = true;
 
       this.reader!.onreading = (event: NDEFReadingEvent) => {
@@ -95,6 +101,7 @@ class NfcManager {
     } catch (error) {
       console.error('Failed to start NFC scan:', error);
       this.isScanning = false;
+      this.abortController = null;
 
       if (error instanceof Error) {
         if (error.name === 'NotAllowedError') {
@@ -110,9 +117,15 @@ class NfcManager {
 
   // NFC 스캔 중지
   stopScan(): void {
+    if (this.abortController) {
+      this.abortController.abort();
+      this.abortController = null;
+    }
     this.isScanning = false;
     this.onTagReadCallback = null;
     this.onErrorCallback = null;
+    // 리더 인스턴스 초기화 (다음 startScan에서 새로 생성)
+    this.reader = null;
   }
 
   // 스캔 상태 확인
@@ -123,23 +136,6 @@ class NfcManager {
 
 // 싱글톤 인스턴스
 export const nfcManager = new NfcManager();
-
-// NFC 권한 요청 (사용자 제스처 필요)
-export async function requestNfcPermission(): Promise<boolean> {
-  if (!isNfcSupported()) {
-    return false;
-  }
-
-  try {
-    // NFC 권한은 scan() 호출 시 자동으로 요청됨
-    const reader = new window.NDEFReader!();
-    await reader.scan();
-    return true;
-  } catch (error) {
-    console.error('NFC permission denied:', error);
-    return false;
-  }
-}
 
 // NFC UID 포맷팅 (일관된 형식으로 변환)
 export function formatNfcUid(uid: string): string {

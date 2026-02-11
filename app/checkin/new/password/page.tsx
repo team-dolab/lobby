@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
@@ -22,12 +22,14 @@ export default function NewPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [successModal, setSuccessModal] = useState(false);
   const [newCode, setNewCode] = useState('');
+  const isSubmitting = useRef(false);
 
   // If no codename, redirect back
-  if (!checkinState.codename) {
-    router.push('/checkin/new/name');
-    return null;
-  }
+  useEffect(() => {
+    if (!checkinState.nickname) {
+      router.push('/checkin/new/name');
+    }
+  }, [checkinState.nickname, router]);
 
   const handleKeyPress = (key: string) => {
     if (step === 'enter') {
@@ -57,44 +59,54 @@ export default function NewPasswordPage() {
     }
   };
 
-  const handlePasswordComplete = () => {
+  // 비밀번호 4자리 입력 시 confirm 단계로 이동
+  useEffect(() => {
     if (password.length === 4 && step === 'enter') {
       setStep('confirm');
     }
-  };
+  }, [password, step]);
 
-  const handleConfirmComplete = async () => {
-    if (confirmPassword.length !== 4) return;
+  // 확인 비밀번호 4자리 입력 시 자동 제출
+  useEffect(() => {
+    if (confirmPassword.length !== 4 || step !== 'confirm' || isLoading || isSubmitting.current) return;
 
-    if (password !== confirmPassword) {
-      setError('비밀번호가 일치하지 않습니다. 다시 입력해주세요.');
-      setPassword('');
-      setConfirmPassword('');
-      setStep('enter');
-      return;
-    }
+    const submit = async () => {
+      if (password !== confirmPassword) {
+        setError('비밀번호가 일치하지 않습니다. 다시 입력해주세요.');
+        setPassword('');
+        setConfirmPassword('');
+        setStep('enter');
+        return;
+      }
 
-    setIsLoading(true);
-    setError(null);
+      isSubmitting.current = true;
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const user = await createUser(checkinState.codename, password);
-      setCurrentUser(user);
-      setCheckinState({ pinCode: password, codeNumber: user.code_number });
-      setNewCode(user.code_number);
-      setSuccessModal(true);
-    } catch (err) {
-      console.error('Registration error:', err);
-      setError('등록 중 오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      try {
+        const user = await createUser(checkinState.nickname, password, checkinState.phone ? `010${checkinState.phone}` : undefined);
+        setCurrentUser(user);
+        setCheckinState({ password, codeNumber: user.code_number || '' });
+        setNewCode(user.code_number || '');
+        setSuccessModal(true);
+      } catch (err) {
+        console.error('Registration error:', err);
+        setError('등록 중 오류가 발생했습니다. 다시 시도해주세요.');
+      } finally {
+        setIsLoading(false);
+        isSubmitting.current = false;
+      }
+    };
+
+    submit();
+  }, [confirmPassword, step, isLoading, password, checkinState.nickname, checkinState.phone, setCurrentUser, setCheckinState]);
 
   const handleSuccessClose = () => {
     setSuccessModal(false);
     router.push('/checkin');
   };
+
+  if (!checkinState.nickname) return null;
 
   return (
     <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
@@ -114,7 +126,7 @@ export default function NewPasswordPage() {
               코드네임
             </p>
             <h2 className="text-lab-orange text-3xl font-heading uppercase mb-4">
-              {checkinState.codename}
+              {checkinState.nickname}
             </h2>
             <p className="text-lab-gray text-sm font-main">
               {step === 'enter'
@@ -166,14 +178,7 @@ export default function NewPasswordPage() {
           className="flex-1"
         >
           <Keypad
-            onKeyPress={(key) => {
-              handleKeyPress(key);
-              if (step === 'enter' && password.length === 3) {
-                setTimeout(handlePasswordComplete, 100);
-              } else if (step === 'confirm' && confirmPassword.length === 3) {
-                setTimeout(handleConfirmComplete, 100);
-              }
-            }}
+            onKeyPress={handleKeyPress}
             onDelete={handleDelete}
             onClear={handleClear}
             disabled={isLoading}
@@ -210,7 +215,7 @@ export default function NewPasswordPage() {
         actions={[{ label: '확인', variant: 'success', onClick: handleSuccessClose }]}
       >
         <div className="text-center">
-          <p className="mb-4">환영합니다, {checkinState.codename}님!</p>
+          <p className="mb-4">환영합니다, {checkinState.nickname}님!</p>
           <p className="text-sm text-lab-gray mb-4">
             다음 방문 시 사용할 코드입니다
           </p>

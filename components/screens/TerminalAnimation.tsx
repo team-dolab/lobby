@@ -89,7 +89,8 @@ export default function TerminalAnimation({
     >
       {/* Terminal content */}
       <div className="max-w-2xl w-full space-y-2 font-tech text-lg">
-        {displayedLines.map((line, index) => (
+        {/* 완료된 줄만 렌더링 (현재 타이핑 중인 줄 제외) */}
+        {displayedLines.slice(0, currentLineIndex).map((line, index) => (
           <motion.div
             key={index}
             initial={{ opacity: 0 }}
@@ -101,7 +102,7 @@ export default function TerminalAnimation({
           </motion.div>
         ))}
 
-        {/* Cursor */}
+        {/* 현재 타이핑 중인 줄 + 커서 */}
         {currentLineIndex < lines.length && (
           <div className={getLineColor(lines[currentLineIndex]?.type)}>
             <span className="text-lab-orange mr-2">&gt;</span>

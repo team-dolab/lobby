@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
@@ -22,9 +22,11 @@ export default function CheckinPage() {
     resetCheckinState,
   } = useAppStore();
   const [isLoading, setIsLoading] = useState(false);
+  const isLoadingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [playerNumber, setPlayerNumber] = useState<number | null>(null);
+  const successTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // If no user, redirect back
   useEffect(() => {
@@ -57,8 +59,9 @@ export default function CheckinPage() {
     }
 
     const handleNfcRead = async (uid: string) => {
-      if (isLoading || !currentUser || !currentGameSession) return;
+      if (isLoadingRef.current || !currentUser || !currentGameSession) return;
 
+      isLoadingRef.current = true;
       setIsLoading(true);
       setError(null);
 
@@ -68,6 +71,7 @@ export default function CheckinPage() {
 
         if (!card) {
           setError('등록되지 않은 NFC 카드입니다. 관리자에게 문의해주세요.');
+          isLoadingRef.current = false;
           setIsLoading(false);
           return;
         }
@@ -79,8 +83,8 @@ export default function CheckinPage() {
         setPlayerNumber(card.player_number);
         setSuccess(true);
 
-        // Reset and go home after success
-        setTimeout(() => {
+        // Reset and go home after success (with cleanup)
+        successTimerRef.current = setTimeout(() => {
           resetCheckinState();
           router.push('/');
         }, 3000);
@@ -88,6 +92,7 @@ export default function CheckinPage() {
         console.error('Check-in error:', err);
         setError('체크인 중 오류가 발생했습니다. 다시 시도해주세요.');
       } finally {
+        isLoadingRef.current = false;
         setIsLoading(false);
       }
     };
@@ -98,8 +103,11 @@ export default function CheckinPage() {
 
     return () => {
       nfcManager.stopScan();
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
     };
-  }, [currentUser, currentGameSession, isLoading, setCurrentPlayerNumber, resetCheckinState, router]);
+  }, [currentUser, currentGameSession, setCurrentPlayerNumber, resetCheckinState, router]);
 
   if (!currentUser) {
     return null;
@@ -121,7 +129,7 @@ export default function CheckinPage() {
             플레이어
           </p>
           <h2 className="text-lab-orange text-3xl font-heading uppercase mb-2">
-            {currentUser.codename}
+            {currentUser.nickname || '-'}
           </h2>
           <p className="text-lab-gray text-sm font-tech">
             LV.{currentUser.level} | EXP: {currentUser.total_exp}

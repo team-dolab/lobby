@@ -1,13 +1,23 @@
-// User types
+// User types (mapped to user_info table)
 export interface User {
   id: string;
-  codename: string;
-  pin_code: string;
-  code_number: string;
+  name: string;
+  phone: string;
+  pin: string | null;
+  nickname: string | null;
+  password: string | null;
+  credits: number;
+  code_number: string | null;
   total_exp: number;
   total_credit: number;
   level: number;
+  privacy_consent: boolean;
+  privacy_consent_at: string | null;
+  marketing_consent: boolean;
+  marketing_consent_at: string | null;
+  referrer_phone: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 // NFC Card types
@@ -18,7 +28,7 @@ export interface NfcCard {
   created_at: string;
 }
 
-// Game Session types
+// Game Session types (game_sessions table - kiosk internal)
 export interface GameSession {
   id: string;
   game_name: string;
@@ -54,6 +64,44 @@ export interface AppSettings {
   updated_at: string;
 }
 
+// Session types (sessions table - shared with landing-page)
+export interface Session {
+  session_id: string;
+  game_name: string;
+  session_date: string;
+  session_time: string;
+  max_capacity: number;
+  current_capacity: number;
+  base_price: number;
+  status: '모집중' | '마감';
+  created_at: string;
+  updated_at: string;
+}
+
+// Apply types (apply table - reservations)
+export interface Apply {
+  id: string;
+  user_id: string;
+  session_id: string;
+  used_credits: number;
+  final_price: number;
+  refund_policy_consent: boolean;
+  refund_policy_consent_at: string | null;
+  status: '신청중' | '확정' | '취소' | '환불';
+  created_at: string;
+  updated_at: string;
+}
+
+// Reservation view (apply + user_info join)
+export interface ReservationView extends Apply {
+  user_name: string;
+  user_phone: string;
+  user_nickname: string | null;
+}
+
+// Admin tab types
+export type AdminTab = 'game_registration' | 'game_results' | 'session_management' | 'user_credit' | 'user_reservation';
+
 // Store types
 export interface AppState {
   // Mode
@@ -75,8 +123,8 @@ export interface AppState {
   // Check-in flow state
   checkinState: {
     isNewPlayer: boolean;
-    codename: string;
-    pinCode: string;
+    nickname: string;
+    password: string;
     codeNumber: string;
     phone: string;
     matchedUsers: User[];

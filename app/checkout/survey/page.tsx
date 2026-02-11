@@ -217,7 +217,7 @@ export default function CheckoutSurveyPage() {
             </p>
           </div>
           <p className="text-sm text-lab-gray mt-4">
-            다음에 또 만나요, {user.codename}님!
+            다음에 또 만나요, {user.nickname || '-'}님!
           </p>
         </div>
       </Modal>

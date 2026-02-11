@@ -22,7 +22,7 @@ export default function ExistingNicknamePage() {
 
   const handleSelectUser = (user: typeof matchedUsers[0]) => {
     setCurrentUser(user);
-    setCheckinState({ codename: user.codename });
+    setCheckinState({ nickname: user.nickname || '' });
     router.push('/checkin/existing/password');
   };
 
@@ -68,7 +68,7 @@ export default function ExistingNicknamePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-lab-orange text-xl font-heading uppercase">
-                      {user.codename}
+                      {user.nickname || '-'}
                     </span>
                     <div className="flex items-center gap-4 mt-1">
                       <span className="text-lab-gray text-xs font-tech">

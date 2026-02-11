@@ -78,7 +78,7 @@ export default function CheckoutResultPage() {
 
   const resultRows = rank
     ? [
-        { label: '플레이어', value: user.codename, color: 'orange' as const },
+        { label: '플레이어', value: user.nickname || '-', color: 'orange' as const },
         { label: '플레이어 번호', value: `P${currentPlayerNumber}` },
         { label: '등수', value: `${rank}등`, highlight: true, color: 'orange' as const },
         { label: '획득 경험치', value: `+${reward.exp} EXP`, color: 'green' as const },
@@ -176,7 +176,7 @@ export default function CheckoutResultPage() {
               WAITING FOR RESULT
             </h2>
             <p className="text-lab-gray font-main text-sm mb-2">
-              {user.codename}님 (P{currentPlayerNumber})
+              {user.nickname || '-'}님 (P{currentPlayerNumber})
             </p>
             <p className="text-lab-gray font-main text-sm mb-8">
               아직 게임 결과가 입력되지 않았습니다.

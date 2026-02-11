@@ -26,14 +26,14 @@ export default function CheckoutTerminalPage() {
 
   const terminalLines = [
     { text: 'INITIATING CHECKOUT SEQUENCE...', delay: 300 },
-    { text: `PLAYER: ${user.codename}`, delay: 200 },
+    { text: `PLAYER: ${user.nickname || '-'}`, delay: 200 },
     { text: `PLAYER NUMBER: P${currentPlayerNumber}`, delay: 200 },
     { text: `GAME: ${gameName}`, delay: 200 },
     { text: '', delay: 100 },
     { text: 'LOADING PLAYER DATA...', delay: 400, type: 'highlight' as const },
     { text: `CURRENT LEVEL: ${user.level}`, delay: 200 },
     { text: `TOTAL EXP: ${user.total_exp}`, delay: 200 },
-    { text: `TOTAL CREDITS: ${user.total_credit}`, delay: 200 },
+    { text: `CREDITS: ${user.credits}`, delay: 200 },
     { text: '', delay: 100 },
     { text: 'CALCULATING GAME RESULTS...', delay: 500, type: 'highlight' as const },
     { text: 'SYNCING WITH SERVER...', delay: 400 },

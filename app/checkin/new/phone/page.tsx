@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
@@ -15,12 +15,14 @@ export default function NewPhonePage() {
   const { checkinState, setCheckinState } = useAppStore();
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const isSubmitting = useRef(false);
 
   // If no codename, redirect back
-  if (!checkinState.codename) {
-    router.push('/checkin/new/name');
-    return null;
-  }
+  useEffect(() => {
+    if (!checkinState.nickname) {
+      router.push('/checkin/new/name');
+    }
+  }, [checkinState.nickname, router]);
 
   const handleKeyPress = (key: string) => {
     if (phone.length < 8) {
@@ -36,15 +38,15 @@ export default function NewPhonePage() {
     setPhone('');
   };
 
-  const handleSubmit = () => {
-    if (phone.length !== 8) {
-      setError('전화번호 8자리를 입력해주세요.');
-      return;
-    }
+  // 8자리 입력 완료 시 자동 제출 (useEffect로 stale closure 방지)
+  useEffect(() => {
+    if (phone.length !== 8 || isSubmitting.current) return;
 
+    isSubmitting.current = true;
     setCheckinState({ phone: phone });
     router.push('/checkin/new/password');
-  };
+    isSubmitting.current = false;
+  }, [phone, setCheckinState, router]);
 
   // Format phone for display: 010 - XXXX - XXXX
   const formatPhone = (input: string) => {
@@ -53,12 +55,7 @@ export default function NewPhonePage() {
     return `010 - ${first.padEnd(4, '_')} - ${second.padEnd(4, '_')}`;
   };
 
-  // Auto-submit when 8 digits entered
-  const handlePhoneComplete = () => {
-    if (phone.length === 8) {
-      handleSubmit();
-    }
-  };
+  if (!checkinState.nickname) return null;
 
   return (
     <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
@@ -107,12 +104,7 @@ export default function NewPhonePage() {
           className="flex-1"
         >
           <Keypad
-            onKeyPress={(key) => {
-              handleKeyPress(key);
-              if (phone.length === 7) {
-                setTimeout(handlePhoneComplete, 100);
-              }
-            }}
+            onKeyPress={handleKeyPress}
             onDelete={handleDelete}
             onClear={handleClear}
           />

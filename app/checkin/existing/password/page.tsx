@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
-import { verifyUserPin } from '@/lib/supabase';
+import { verifyUserPassword } from '@/lib/supabase';
 import HudOverlay from '@/components/layout/HudOverlay';
 import Scanlines from '@/components/layout/Scanlines';
 import BackButton from '@/components/layout/BackButton';
@@ -19,12 +19,14 @@ export default function ExistingPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
+  const isSubmitting = useRef(false);
 
   // If no user selected, redirect back
-  if (!currentUser) {
-    router.push('/checkin/existing/code');
-    return null;
-  }
+  useEffect(() => {
+    if (!currentUser) {
+      router.push('/checkin/existing/code');
+    }
+  }, [currentUser, router]);
 
   const handleKeyPress = (key: string) => {
     if (password.length < 4) {
@@ -40,47 +42,52 @@ export default function ExistingPasswordPage() {
     setPassword('');
   };
 
-  const handleSubmit = async () => {
-    if (password.length !== 4) return;
+  // 4자리 입력 완료 시 자동 제출 (useEffect로 stale closure 방지)
+  useEffect(() => {
+    if (password.length !== 4 || isLoading || isSubmitting.current || !currentUser) return;
 
-    setIsLoading(true);
-    setError(null);
+    const submit = async () => {
+      isSubmitting.current = true;
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      const isValid = await verifyUserPin(currentUser.id, password);
+      try {
+        const isValid = await verifyUserPassword(currentUser.id, password);
 
-      if (!isValid) {
-        setAttempts((prev) => prev + 1);
-        if (attempts >= 2) {
-          setError('비밀번호를 3회 틀렸습니다. 처음부터 다시 시도해주세요.');
-        } else {
-          setError(`비밀번호가 일치하지 않습니다. (${attempts + 1}/3)`);
+        if (!isValid) {
+          setAttempts((prev) => {
+            const newAttempts = prev + 1;
+            if (newAttempts >= 3) {
+              setError('비밀번호를 3회 틀렸습니다. 처음부터 다시 시도해주세요.');
+            } else {
+              setError(`비밀번호가 일치하지 않습니다. (${newAttempts}/3)`);
+            }
+            return newAttempts;
+          });
+          setPassword('');
+          return;
         }
-        setPassword('');
-        return;
+
+        setCheckinState({ password });
+        router.push('/checkin');
+      } catch (err) {
+        console.error('Verification error:', err);
+        setError('확인 중 오류가 발생했습니다. 다시 시도해주세요.');
+      } finally {
+        setIsLoading(false);
+        isSubmitting.current = false;
       }
+    };
 
-      setCheckinState({ pinCode: password });
-      router.push('/checkin');
-    } catch (err) {
-      console.error('Verification error:', err);
-      setError('확인 중 오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Auto-submit when 4 digits entered
-  const handlePasswordComplete = async () => {
-    if (password.length === 4 && !isLoading) {
-      await handleSubmit();
-    }
-  };
+    submit();
+  }, [password, isLoading, currentUser, setCheckinState, router]);
 
   const handleTooManyAttempts = () => {
     setError(null);
     router.push('/checkin/select');
   };
+
+  if (!currentUser) return null;
 
   return (
     <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
@@ -100,7 +107,7 @@ export default function ExistingPasswordPage() {
               환영합니다
             </p>
             <h2 className="text-lab-orange text-3xl font-heading uppercase mb-4">
-              {currentUser.codename}
+              {currentUser.nickname || '-'}
             </h2>
           </div>
 
@@ -131,12 +138,7 @@ export default function ExistingPasswordPage() {
           className="flex-1"
         >
           <Keypad
-            onKeyPress={(key) => {
-              handleKeyPress(key);
-              if (password.length === 3) {
-                setTimeout(handlePasswordComplete, 100);
-              }
-            }}
+            onKeyPress={handleKeyPress}
             onDelete={handleDelete}
             onClear={handleClear}
             disabled={isLoading}

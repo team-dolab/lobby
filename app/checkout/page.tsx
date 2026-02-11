@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/store/useAppStore';
 import { nfcManager, isNfcSupported, formatNfcUid } from '@/lib/nfc';
@@ -25,6 +25,7 @@ export default function CheckoutPage() {
     setCheckoutState,
   } = useAppStore();
   const [isLoading, setIsLoading] = useState(false);
+  const isLoadingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   // Load active game session
@@ -51,8 +52,9 @@ export default function CheckoutPage() {
     }
 
     const handleNfcRead = async (uid: string) => {
-      if (isLoading || !currentGameSession) return;
+      if (isLoadingRef.current || !currentGameSession) return;
 
+      isLoadingRef.current = true;
       setIsLoading(true);
       setError(null);
 
@@ -62,6 +64,7 @@ export default function CheckoutPage() {
 
         if (!card) {
           setError('등록되지 않은 NFC 카드입니다.');
+          isLoadingRef.current = false;
           setIsLoading(false);
           return;
         }
@@ -74,6 +77,7 @@ export default function CheckoutPage() {
 
         if (!participation) {
           setError('이 카드로 체크인된 기록이 없습니다.');
+          isLoadingRef.current = false;
           setIsLoading(false);
           return;
         }
@@ -90,6 +94,7 @@ export default function CheckoutPage() {
         console.error('Checkout error:', err);
         setError('체크아웃 처리 중 오류가 발생했습니다.');
       } finally {
+        isLoadingRef.current = false;
         setIsLoading(false);
       }
     };
@@ -101,7 +106,7 @@ export default function CheckoutPage() {
     return () => {
       nfcManager.stopScan();
     };
-  }, [currentGameSession, isLoading, setCurrentPlayerNumber, setCheckoutState, router]);
+  }, [currentGameSession, setCurrentPlayerNumber, setCheckoutState, router]);
 
   return (
     <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">

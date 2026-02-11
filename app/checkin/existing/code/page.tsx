@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useAppStore } from '@/store/useAppStore';
@@ -33,36 +33,38 @@ export default function ExistingCodePage() {
     setCode('');
   };
 
-  const handleSubmit = async () => {
-    if (code.length !== 4) return;
+  const isSubmitting = useRef(false);
 
-    setIsLoading(true);
-    setError(null);
+  // 4자리 입력 완료 시 자동 제출 (useEffect로 stale closure 방지)
+  useEffect(() => {
+    if (code.length !== 4 || isLoading || isSubmitting.current) return;
 
-    try {
-      const users = await searchUsersByCode(code);
+    const submit = async () => {
+      isSubmitting.current = true;
+      setIsLoading(true);
+      setError(null);
 
-      if (users.length === 0) {
-        setError('일치하는 코드가 없습니다. 다시 확인해주세요.');
-        return;
+      try {
+        const users = await searchUsersByCode(code);
+
+        if (users.length === 0) {
+          setError('일치하는 코드가 없습니다. 다시 확인해주세요.');
+          return;
+        }
+
+        setCheckinState({ codeNumber: code, matchedUsers: users });
+        router.push('/checkin/existing/nickname');
+      } catch (err) {
+        console.error('Search error:', err);
+        setError('검색 중 오류가 발생했습니다. 다시 시도해주세요.');
+      } finally {
+        setIsLoading(false);
+        isSubmitting.current = false;
       }
+    };
 
-      setCheckinState({ codeNumber: code, matchedUsers: users });
-      router.push('/checkin/existing/nickname');
-    } catch (err) {
-      console.error('Search error:', err);
-      setError('검색 중 오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Auto-submit when 4 digits entered
-  const handleCodeComplete = async () => {
-    if (code.length === 4 && !isLoading) {
-      await handleSubmit();
-    }
-  };
+    submit();
+  }, [code, isLoading, setCheckinState, router]);
 
   return (
     <main className="relative min-h-screen lab-bg-pattern flex flex-col items-center justify-center overflow-hidden">
@@ -112,12 +114,7 @@ export default function ExistingCodePage() {
           className="flex-1"
         >
           <Keypad
-            onKeyPress={(key) => {
-              handleKeyPress(key);
-              if (code.length === 3) {
-                setTimeout(handleCodeComplete, 100);
-              }
-            }}
+            onKeyPress={handleKeyPress}
             onDelete={handleDelete}
             onClear={handleClear}
             disabled={isLoading}

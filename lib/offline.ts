@@ -196,8 +196,9 @@ export async function syncWithServer(): Promise<{ success: number; failed: numbe
           break;
         case 'user_create':
           await supabase.createUser(
-            item.data.codename as string,
-            item.data.pinCode as string
+            item.data.nickname as string,
+            item.data.password as string,
+            item.data.phone as string | undefined
           );
           break;
       }

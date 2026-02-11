@@ -4,8 +4,8 @@ import type { AppState, User, GameSession, GameParticipation } from '@/types';
 
 const initialCheckinState = {
   isNewPlayer: false,
-  codename: '',
-  pinCode: '',
+  nickname: '',
+  password: '',
   codeNumber: '',
   phone: '',
   matchedUsers: [] as User[],

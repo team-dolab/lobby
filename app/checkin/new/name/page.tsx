@@ -29,7 +29,7 @@ export default function NewNamePage() {
       return;
     }
 
-    setCheckinState({ codename: trimmedName });
+    setCheckinState({ nickname: trimmedName });
     router.push('/checkin/new/phone');
   };
 
